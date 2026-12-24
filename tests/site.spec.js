@@ -76,7 +76,7 @@ test('мобильная навигация находится в шапке и 
     await nav.locator(`[data-tab="${tab}"]`).click();
     await expect(page.locator(`#tab-${tab}`)).toBeVisible();
     await expect(nav.locator(`[data-tab="${tab}"]`)).toHaveClass(/active/);
-    await expect(page.locator('#sysStatus')).toHaveText('SYS // READY');
+    await expect(page.locator('#sysStatus')).toHaveText(/READY$/);
   }
 });
 
@@ -127,9 +127,12 @@ test('мобильное переключение вкладок работае�
   await page.locator('.nav-link[data-tab="ailab"]').click();
   await expect(page.locator('#tab-ailab')).toBeVisible();
   await expect(page.locator('#tab-studio')).toBeHidden();
+  await expect(page.locator('#sysStatus')).toHaveText('SYS // READY');
   await page.locator('.nav-link[data-tab="hub"]').click();
   await expect(page.locator('#tab-hub')).toBeVisible();
   await expect(page.locator('#tab-ailab')).toBeHidden();
+  await expect(page.locator('#sysStatus')).toHaveText('SYS // READY');
   await page.locator('.nav-link[data-tab="studio"]').click();
   await expect(page.locator('#tab-studio')).toBeVisible();
+  await expect(page.locator('#sysStatus')).toHaveText('SYS // READY');
 });
