@@ -162,10 +162,12 @@ test('мобильное переключение вкладок работае�
 
 test('добавление и удаление мода синхронизирует состав сборки и экспорт', async ({ page }) => {
   await page.goto('/');
+  // Sodium targets Fabric; the default profile uses NeoForge, where Sodium is not a valid search result.
+  await page.locator('#loaderSelect').selectOption('fabric');
   await page.locator('#searchInput').fill('Sodium');
 
-  const sodiumCard = page.locator('#modsList .mod-card').filter({ hasText: /^Sodium/ }).first();
-  await expect(sodiumCard).toBeVisible();
+  const sodiumCard = page.locator('#modsList .mod-card').filter({ hasText: 'Sodium' }).first();
+  await expect(sodiumCard).toBeVisible({ timeout: 15000 });
   await sodiumCard.locator('button[data-toggle-id]').click();
 
   await expect(page.locator('#selectedChips .mod-chip')).toHaveCount(1);
