@@ -47,18 +47,46 @@ test('навигация и основные элементы доступны �
   await expect(page.getByRole('button', { name: /Хаб лаунчеров/ })).toBeVisible();
 });
 
-test('мобильная ИИ-лаборатория складывает поля в одну колонку', async ({ page }) => {
+test('мобильная ИИ-лаборатория располагает элементы вертикально', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   await page.locator('.nav-link[data-tab="ailab"]').click();
 
-  const gridColumns = await page.locator('#tab-ailab .controls-row').first().evaluate(
-    element => getComputedStyle(element).gridTemplateColumns
-  );
-  expect(gridColumns.split(' ').length).toBe(1);
+  const controls = page.locator('#tab-ailab .controls-row').first();
+  const children = controls.locator(':scope > *');
+  const boxes = await children.evaluateAll(elements => elements.map(el => {
+    const rect = el.getBoundingClientRect();
+    return { top: rect.top, bottom: rect.bottom, width: rect.width };
+  }));
 
-  const bounds = await page.locator('#tab-ailab .controls-row').first().boundingBox();
-  expect(bounds.width).toBeLessThanOrEqual(390);
+  expect(boxes.length).toBeGreaterThanOrEqual(3);
+  for (let i = 1; i < boxes.length; i++) {
+    expect(boxes[i].top).toBeGreaterThanOrEqual(boxes[i - 1].bottom - 1);
+  }
+  expect(boxes.every(box => box.width > 0 && box.width <= 390)).toBeTruthy();
+});
+
+test('на телефоне навигация закреплена снизу и все три раздела доступны', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const nav = page.locator('.nav-links');
+  const navBox = await nav.boundingBox();
+  expect(navBox.y + navBox.height).toBeGreaterThanOrEqual(800);
+  expect(navBox.width).toBeLessThanOrEqual(390);
+  await expect(nav.locator('.nav-link')).toHaveCount(3);
+  for (const tab of ['studio', 'ailab', 'hub']) {
+    await nav.locator(`[data-tab="${tab}"]`).click();
+    await expect(page.locator(`#tab-${tab}`)).toBeVisible();
+  }
+});
+
+test('мобильное переключение вкладок не запускает тяжёлый canvas-переход', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.locator('.nav-link[data-tab="hub"]').click();
+  await expect(page.locator('#tab-hub')).toBeVisible();
+  await expect(page.locator('#tab-hub')).toHaveClass(/mobile-tab-enter/);
+  await expect(page.locator('#tab-studio')).toBeHidden();
 });
 
 test('основные мобильные кнопки имеют удобную высоту для касания', async ({ page }) => {
