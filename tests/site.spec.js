@@ -46,3 +46,32 @@ test('навигация и основные элементы доступны �
   await expect(page.getByRole('button', { name: /ИИ-Лаборатория/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /Хаб лаунчеров/ })).toBeVisible();
 });
+
+test('мобильная ИИ-лаборатория складывает поля в одну колонку', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.locator('.nav-link[data-tab="ailab"]').click();
+
+  const gridColumns = await page.locator('#tab-ailab .controls-row').first().evaluate(
+    element => getComputedStyle(element).gridTemplateColumns
+  );
+  expect(gridColumns.split(' ').length).toBe(1);
+
+  const bounds = await page.locator('#tab-ailab .controls-row').first().boundingBox();
+  expect(bounds.width).toBeLessThanOrEqual(390);
+});
+
+test('основные мобильные кнопки имеют удобную высоту для касания', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const buttons = page.locator('#tab-studio .btn, #projectTypeTabs .tab-btn, .nav-links .nav-link');
+  const count = await buttons.count();
+
+  for (let i = 0; i < count; i++) {
+    const button = buttons.nth(i);
+    if (await button.isVisible()) {
+      const box = await button.boundingBox();
+      expect(box.height, `Кнопка ${i} ниже 40px`).toBeGreaterThanOrEqual(40);
+    }
+  }
+});
