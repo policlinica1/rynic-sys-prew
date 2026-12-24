@@ -13,77 +13,6 @@ window.RunicAI = (() => {
 
   const RUNE_CHARS = '01√∑∫ΔΩ≈≠∞∂∇⊕⊗░▒▓ᔑʖᓵ↸ᒷ⎓⊣';
 
-  const KNOWLEDGE_BASE = [
-    {
-      keys: ['fps', 'фпс', 'лаг', 'фриз', 'тормоз', 'оптимиз', 'слаб', 'статтер', 'вылет', 'краш'],
-      mods: [
-        { id: 'embeddium', name: 'Embeddium', loaders: ['neoforge', 'forge'] },
-        { id: 'sodium', name: 'Sodium', loaders: ['fabric', 'quilt'] },
-        { id: 'lithium', name: 'Lithium', loaders: ['fabric', 'quilt'] },
-        { id: 'ferrite-core', name: 'FerriteCore', loaders: ['neoforge', 'forge', 'fabric', 'quilt'] },
-        { id: 'immediatelyfast', name: 'ImmediatelyFast', loaders: ['neoforge', 'forge', 'fabric', 'quilt'] },
-        { id: 'entityculling', name: 'Entity Culling', loaders: ['neoforge', 'forge', 'fabric', 'quilt'] }
-      ],
-      reply: (l) => `Для разгона FPS на ${l.toUpperCase()} рекомендую связку рендера, снижения памяти и отсечения невидимых сущностей. Вшивай недостающие модули кнопками ниже.`
-    },
-    {
-      keys: ['шейдер', 'график', 'красив', 'освещен', 'тени', 'вода', 'отражен', 'iris', 'oculus'],
-      mods: [
-        { id: 'iris', name: 'Iris Shaders', loaders: ['fabric', 'quilt', 'neoforge'] },
-        { id: 'oculus', name: 'Oculus', loaders: ['forge', 'neoforge'] }
-      ],
-      reply: (l) => `Для запуска шейдеров на ${l.toUpperCase()} нужен современный шейдер-пак загрузчик поверх движка оптимизации.`
-    },
-    {
-      keys: ['техно', 'механизм', 'завод', 'автоматиз', 'энерг', 'руд', 'труб', 'шестерен', 'поезд', 'реактор', 'create', 'mekanism'],
-      mods: [
-        { id: 'create', name: 'Create', loaders: ['neoforge', 'forge', 'fabric'] },
-        { id: 'mekanism', name: 'Mekanism', loaders: ['neoforge', 'forge'] },
-        { id: 'applied-energistics-2', name: 'Applied Energistics 2', loaders: ['neoforge', 'forge', 'fabric'] }
-      ],
-      reply: (l) => `Индустриальный сектор под ${l.toUpperCase()}: кинетика Create, переработка руд и цифровая МЭ-сеть хранения.`
-    },
-    {
-      keys: ['маг', 'заклинан', 'чар', 'колдов', 'ритуал', 'алхим', 'посох', 'свитк', 'рун', 'ars', 'botania'],
-      mods: [
-        { id: 'ars-nouveau', name: 'Ars Nouveau', loaders: ['neoforge', 'forge'] },
-        { id: 'irons-spells-n-spellbooks', name: "Iron's Spells 'n Spellbooks", loaders: ['neoforge', 'forge'] },
-        { id: 'botania', name: 'Botania', loaders: ['forge', 'fabric'] },
-        { id: 'occultism', name: 'Occultism', loaders: ['neoforge', 'forge'] }
-      ],
-      reply: (l) => `Эфирный контур для ${l.toUpperCase()}: конструктор заклинаний, гримуары и ритуальная магия.`
-    },
-    {
-      keys: ['рпг', 'rpg', 'босс', 'данж', 'подземел', 'оруж', 'меч', 'брон', 'квест', 'навык', 'дракон', 'боев', 'хардкор'],
-      mods: [
-        { id: 'cataclysm', name: "L_Ender 's Cataclysm", loaders: ['neoforge', 'forge'] },
-        { id: 'twilightforest', name: 'The Twilight Forest', loaders: ['neoforge', 'forge'] },
-        { id: 'better-combat', name: 'Better Combat', loaders: ['neoforge', 'forge', 'fabric'] },
-        { id: 'apotheosis', name: 'Apotheosis', loaders: ['neoforge', 'forge'] }
-      ],
-      reply: (l) => `Боевой сектор для ${l.toUpperCase()}: хардкорные боссы, улучшенная система комбо-ударов и прокачка снаряжения.`
-    },
-    {
-      keys: ['мир', 'биом', 'генерац', 'структур', 'деревн', 'пещер', 'измерен', 'портал', 'приключен'],
-      mods: [
-        { id: 'biomes-o-plenty', name: "Biomes O' Plenty", loaders: ['neoforge', 'forge', 'fabric'] },
-        { id: 'terralith', name: 'Terralith', loaders: ['neoforge', 'forge', 'fabric', 'quilt'] },
-        { id: 'yungs-better-dungeons', name: "YUNG's Better Dungeons", loaders: ['neoforge', 'forge', 'fabric'] }
-      ],
-      reply: (l) => `Модули генерации ландшафта и переработанных подземелий для ${l.toUpperCase()}.`
-    },
-    {
-      keys: ['qol', 'удобств', 'миникарт', 'рецепт', 'инвентар', 'сортиров', 'рюкзак', 'jei', 'jade', 'звук'],
-      mods: [
-        { id: 'jei', name: 'Just Enough Items (JEI)', loaders: ['neoforge', 'forge', 'fabric'] },
-        { id: 'jade', name: 'Jade', loaders: ['neoforge', 'forge', 'fabric'] },
-        { id: 'xaeros-minimap', name: "Xaero's Minimap", loaders: ['neoforge', 'forge', 'fabric'] },
-        { id: 'sophisticated-backpacks', name: 'Sophisticated Backpacks', loaders: ['neoforge', 'forge'] }
-      ],
-      reply: (l) => `Базовый набор комфорта (QoL) для ${l.toUpperCase()}: рецепты, подсказки при наведении, миникарта и рюкзаки.`
-    }
-  ];
-
   const KNOWN_POPULAR_MODS = [
     { id: 'sodium', name: 'Sodium' },
     { id: 'embeddium', name: 'Embeddium' },
@@ -121,15 +50,6 @@ window.RunicAI = (() => {
     { id: 'mouse-tweaks', name: 'Mouse Tweaks' },
     { id: 'appleskin', name: 'AppleSkin' }
   ];
-
-  const RU_EN_DICT = {
-    'вампир': 'vampire', 'космос': 'space', 'зомби': 'zombie', 'динозавр': 'dinosaur',
-    'паразит': 'parasite', 'зима': 'seasons', 'сезон': 'seasons', 'физик': 'physics',
-    'мебел': 'furniture', 'декор': 'decoration', 'еда': 'farmers delight', 'кухн': 'cooking',
-    'ферм': 'farming', 'дракон': 'dragon', 'машин': 'vehicle', 'поезд': 'train',
-    'оружи': 'weapon', 'пушк': 'guns', 'меч': 'swords', 'брон': 'armor',
-    'квест': 'quests', 'карт': 'minimap', 'рюкзак': 'backpack', 'сундук': 'chests'
-  };
 
   function esc(str) {
     return String(str || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -782,7 +702,7 @@ window.RunicAI = (() => {
     } catch {
       isOnline = false;
       if (statusBadge) {
-        statusBadge.textContent = '● Offline Smart-Engine';
+        statusBadge.textContent = '● Ollama Offline';
         statusBadge.style.color = '#fbbf24';
       }
       return false;
@@ -878,88 +798,10 @@ window.RunicAI = (() => {
     return rawFinal;
   }
 
-  async function runOfflineBrain(prompt, pack) {
-    const lower = prompt.toLowerCase();
-    const prefix = kernelMode === 'OVERCLOCK' ? '[OVERCLOCK // OVERRIDE] ' : '';
-
-    if (lower.includes('конфликт') || lower.includes('аудит') || lower.includes('ошибк')) {
-      const names = pack.mods.map(m => m.toLowerCase());
-      const issues = [];
-      const incompatMods = pack.items.filter(i => i.incompatible);
-      if (incompatMods.length) {
-        issues.push(`Несовместимы с ${pack.loader.toUpperCase()} ${pack.version}: ${incompatMods.map(m => m.title).join(', ')}.`);
-      }
-      if (names.some(n => n.includes('sodium') && !n.includes('extra')) && names.some(n => n.includes('embeddium'))) {
-        issues.push('Обнаружен конфликт двойного рендера: Sodium + Embeddium. Оставь один под свой загрузчик.');
-      }
-      if ((pack.loader === 'neoforge' || pack.loader === 'forge') && names.some(n => n === 'fabric api')) {
-        issues.push('В сборке NeoForge/Forge обнаружен лишний Fabric API — его можно безопасно удалить.');
-      }
-      if (issues.length) {
-        return { text: `${prefix}АУДИТ СБОРКИ (${pack.version} / ${pack.loader.toUpperCase()}):\n` + issues.join('\n'), mods: [] };
-      }
-      return {
-        text: `${prefix}АУДИТ ЗАВЕРШЁН (${pack.version} / ${pack.loader.toUpperCase()}): критических коллизий среди ${pack.mods.length} модов не обнаружено. Оценка памяти: ${pack.ram}.`,
-        mods: []
-      };
-    }
-
-    if (lower.includes('озу') || lower.includes('памят') || lower.includes('java') || lower.includes('флаг')) {
-      return {
-        text: `${prefix}ТЕЛЕМЕТРИЯ ПАМЯТИ: текущая оценка ${pack.ram} (${pack.mods.length} модов). В настройках лаунчера выдели 4096–6144 МБ и пропиши аргумент -XX:+UseZGC (для 1.21+) или -XX:+UseG1GC.`,
-        mods: []
-      };
-    }
-
-    for (const cluster of KNOWLEDGE_BASE) {
-      if (cluster.keys.some(k => lower.includes(k))) {
-        const compatible = cluster.mods.filter(m => m.loaders.includes(pack.loader));
-        const missing = compatible.filter(m => !isAlreadyInstalled(m.id, m.name, pack));
-        if (!missing.length) {
-          return {
-            text: `${prefix}Все ключевые модули из этой категории уже вшиты в твой активный профиль (${pack.version} / ${pack.loader.toUpperCase()}).`,
-            mods: []
-          };
-        }
-        const namesList = missing.map(m => m.name).join(', ');
-        return {
-          text: `${prefix}${cluster.reply(pack.loader)}\nДоступно для инъекции: ${namesList}.`,
-          mods: missing
-        };
-      }
-    }
-
-    let searchTerm = prompt.replace(/собери|подбери|посоветуй|моды|мод|на|для|под|мне|пожалуйста/gi, '').trim();
-    for (const [ru, en] of Object.entries(RU_EN_DICT)) {
-      if (lower.includes(ru)) { searchTerm = en; break; }
-    }
-
-    if (searchTerm.length >= 2) {
-      try {
-        const facets = JSON.stringify([['project_type:mod'], [`versions:${pack.version}`], [`categories:${pack.loader}`]]);
-        const res = await fetch(`https://api.modrinth.com/v2/search?query=${encodeURIComponent(searchTerm)}&limit=5&facets=${encodeURIComponent(facets)}`);
-        if (res.ok) {
-          const data = await res.json();
-          const hits = (data.hits || []).filter(h => !isAlreadyInstalled(h.project_id, h.title, pack));
-          if (hits.length) {
-            const top = hits.slice(0, 4);
-            return {
-              text: `${prefix}Сканирование узлов Modrinth по запросу «${searchTerm}» (${pack.version} / ${pack.loader.toUpperCase()}) завершено. Найдено: ${top.map(h => h.title).join(', ')}.`,
-              mods: top.map(h => ({ id: h.project_id, name: h.title }))
-            };
-          }
-        }
-      } catch {}
-    }
-
-    return {
-      text: `${prefix}Ядро GLITCH-7 готово. Уточни задачу (например: оптимизация FPS, магия, техномагия, боссы, шейдеры, генерация мира или любая тема модов) под ${pack.version} (${pack.loader.toUpperCase()}).`,
-      mods: []
-    };
-  }
-
   async function ask(userPrompt) {
-    if (!userPrompt || !userPrompt.trim()) return;
+    const prompt = String(userPrompt || '').trim();
+    if (!prompt) return;
+
     const outBox = document.getElementById('aiLabOutput');
     const row = document.getElementById('aiInjectionsRow');
     const modelSelect = document.getElementById('aiModelSelect');
@@ -974,33 +816,41 @@ window.RunicAI = (() => {
     if (row) row.innerHTML = '';
     if (outBox) outBox.textContent = '01001100 // DECRYPTING_CONTEXT...';
 
+    let cloudError = '';
     const cloudEndpoint = getCloudEndpoint();
     if (cloudEndpoint) {
       try {
-        const cloudReply = await streamCloudResponse(userPrompt, pack, outBox, cloudEndpoint);
+        const cloudReply = await streamCloudResponse(prompt, pack, outBox, cloudEndpoint);
         const cloudMods = extractModCandidatesFromText(cloudReply, pack);
         await renderSmartInjections(cloudMods, pack);
         return;
       } catch (error) {
-        if (outBox) outBox.textContent = 'Облачный ИИ недоступен: ' + (error.message || 'ошибка соединения') + '\nПробую локальный Ollama...';
+        cloudError = error.message || 'ошибка соединения';
+        activeAbortController = null;
+        isOnline = false;
       }
     }
 
-    if (!isOnline) await checkOllama();
-    if (isOnline) {
+    const ollamaAvailable = await checkOllama();
+    if (ollamaAvailable) {
       try {
-        const rawOnlineReply = await streamOllamaResponse(userPrompt, pack, outBox);
+        const rawOnlineReply = await streamOllamaResponse(prompt, pack, outBox);
         const extractedMods = extractModCandidatesFromText(rawOnlineReply, pack);
         await renderSmartInjections(extractedMods, pack);
         return;
-      } catch {
+      } catch (error) {
         isOnline = false;
-        setDaemonState('OVERRIDING_KERNEL');
+        activeAbortController = null;
+        if (outBox) outBox.textContent = 'ОШИБКА ИИ: Cloud AI и Ollama не смогли обработать запрос. ' + (error.message || 'ошибка локального Ollama');
       }
+    } else if (outBox) {
+      outBox.textContent = cloudEndpoint
+        ? 'ИИ НЕДОСТУПЕН: Cloud AI не ответил (' + cloudError + '), а локальный Ollama не запущен или недоступен. Запрос не обработан. Проверь URL Worker или запусти Ollama на этом устройстве.'
+        : 'ИИ НЕ ПОДКЛЮЧЁН: укажи URL Cloudflare Worker и нажми «Подключить ИИ», либо запусти локальный Ollama. Заготовленные ответы отключены; запрос не обработан.';
     }
-    const brainResult = await runOfflineBrain(userPrompt, pack);
-    decryptTextToElement(outBox, brainResult.text);
-    await renderSmartInjections(brainResult.mods, pack);
+
+    if (row) row.textContent = 'Автодобавление отменено: ответ настоящей модели не получен.';
+    setDaemonState('CONTAINED');
   }
 
   document.addEventListener('click', (e) => {
