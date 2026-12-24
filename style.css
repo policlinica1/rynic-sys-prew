@@ -504,63 +504,6 @@ img, canvas, svg, video {
     perspective: none;
   }
 
-  .navbar {
-    position: relative;
-    top: auto;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 12px;
-    padding: 12px;
-    margin-bottom: 16px;
-    border-radius: 16px;
-  }
-
-  .brand {
-    min-width: 0;
-    gap: 9px;
-    font-size: 16px;
-  }
-
-  .brand-logo {
-    padding: 6px 8px;
-    font-size: 12px;
-  }
-
-  .nav-actions {
-    justify-self: end;
-    gap: 6px;
-  }
-
-  .sys-status {
-    padding: 6px 8px;
-    font-size: 9px;
-    white-space: nowrap;
-  }
-
-  .nav-links {
-    grid-column: 1 / -1;
-    width: 100%;
-    min-width: 0;
-    display: flex;
-    gap: 6px;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .nav-links::-webkit-scrollbar {
-    display: none;
-  }
-
-  .nav-link {
-    flex: 0 0 auto;
-    min-height: 42px;
-    padding: 9px 12px;
-    font-size: 12px;
-    white-space: nowrap;
-  }
-
   .hero-bento {
     gap: 12px;
     margin-bottom: 14px;
@@ -888,42 +831,82 @@ img, canvas, svg, video {
 
 
 
-/* === MOBILE HEADER NAVIGATION: INLINE, NO FLOATING OVERLAP === */
-@media (max-width: 760px) {
-  .container { padding-bottom: 40px; }
 
+
+
+/* === MOBILE SHELL: ONE HEADER SYSTEM + GPU-LIGHT SURFACES === */
+@media (max-width: 760px) {
   .navbar {
-    position: relative;
-    top: auto;
+    position: static !important;
+    top: auto !important;
+    z-index: auto;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "brand"
+      "actions"
+      "navigation";
     align-items: center;
-    gap: 10px;
+    gap: 9px;
+    width: 100%;
+    min-width: 0;
+    margin: 0 0 16px;
     padding: 11px;
-    margin-bottom: 16px;
+    border-radius: 15px;
+    background: rgba(11, 14, 25, 0.94);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
   }
 
-  .brand { min-width: 0; }
-  .nav-actions { min-width: 0; justify-self: end; }
+  .brand {
+    grid-area: brand;
+    min-width: 0;
+    justify-self: start;
+    gap: 9px;
+    font-size: 16px;
+  }
+
+  .brand-logo {
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+
+  .nav-actions {
+    grid-area: actions;
+    display: flex;
+    align-items: center;
+    justify-self: start;
+    flex-wrap: nowrap;
+    gap: 7px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .nav-actions > * {
+    min-width: 0;
+    max-width: 100%;
+  }
 
   .sys-status {
-    max-width: 100%;
+    flex: 0 1 auto;
+    padding: 6px 8px;
     font-size: 9px;
-    padding: 6px 7px;
+    white-space: nowrap;
   }
 
   .nav-links {
+    grid-area: navigation;
     position: static;
     inset: auto;
-    grid-column: 1 / -1;
-    width: 100%;
-    min-width: 0;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 4px;
+    width: 100%;
+    min-width: 0;
     padding: 4px;
     overflow: visible;
-    border-radius: 12px;
+    border-radius: 11px;
     background: rgba(255,255,255,0.035);
     box-shadow: none;
     -webkit-backdrop-filter: none;
@@ -931,13 +914,13 @@ img, canvas, svg, video {
   }
 
   .nav-link {
-    min-width: 0;
-    width: 100%;
-    min-height: 44px;
-    padding: 7px 4px;
     display: flex;
     align-items: center;
     justify-content: center;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 7px 4px;
     text-align: center;
     white-space: normal;
     overflow-wrap: anywhere;
@@ -948,6 +931,37 @@ img, canvas, svg, video {
 
   .nav-link.active {
     box-shadow: inset 0 0 0 1px rgba(var(--accent-active-rgb), 0.16);
+  }
+
+  /* Avoid expensive glass blur on mobile GPUs. */
+  .bento-card {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.2);
+  }
+
+  .grid-overlay {
+    opacity: 0.38;
+  }
+
+  /* Keep catalog filters inside the viewport instead of overflowing. */
+  #tab-studio .tabs,
+  #tab-ailab .tabs,
+  #tab-hub .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  #tab-studio .tab-btn,
+  #tab-ailab .tab-btn,
+  #tab-hub .tab-btn {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
   }
 }
 
