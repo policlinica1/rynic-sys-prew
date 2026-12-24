@@ -173,7 +173,7 @@ test('добавление и удаление мода синхронизиру
 
   await page.locator('.nav-link[data-tab="hub"]').click();
   await expect(page.locator('#tab-hub')).toBeVisible();
-  await page.locator('#tab-hub button[onclick*="buildManifest(\\'mrpack\\')"]').click();
+  await page.locator('#tab-hub button').filter({ hasText: 'Modrinth JSON' }).click();
 
   const preview = page.locator('#exportPreviewBox');
   await expect(preview).toHaveAttribute('data-format', 'mrpack');
