@@ -155,6 +155,7 @@ test('мобильное переключение вкладок работае�
   await expect(page.locator('#tab-ailab')).toBeHidden();
   await expect(page.locator('#sysStatus')).toHaveText('SYS // READY');
   await page.locator('.nav-link[data-tab="studio"]').click();
+  await expect(page.locator('#sysStatus')).toContainText('READY', { timeout: 15000 });
   await expect(page.locator('#tab-studio')).toBeVisible();
   await expect(page.locator('#sysStatus')).toHaveText('SYS // READY');
 });
@@ -175,11 +176,20 @@ test('добавление и удаление мода синхронизиру
 
   await page.locator('.nav-link[data-tab="hub"]').click();
   await expect(page.locator('#tab-hub')).toBeVisible();
+  await expect(page.locator('#sysStatus')).toContainText('READY', { timeout: 15000 });
   await page.locator('#tab-hub button').filter({ hasText: 'Modrinth JSON' }).click();
 
   const preview = page.locator('#exportPreviewBox');
   await expect(preview).toHaveAttribute('data-format', 'mrpack');
-  await expect.poll(async () => preview.inputValue(), { timeout: 5000 }).toContain('"formatVersion": 1');
+  await expect.poll(async () => {
+    try {
+      const value = await preview.inputValue();
+      const parsed = JSON.parse(value);
+      return parsed.formatVersion === 1 && Array.isArray(parsed.files) && parsed.files.length >= 1;
+    } catch {
+      return false;
+    }
+  }, { timeout: 10000 }).toBe(true);
 
   const parsed = JSON.parse(await preview.inputValue());
   expect(parsed.formatVersion).toBe(1);
