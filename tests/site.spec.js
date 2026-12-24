@@ -54,16 +54,31 @@ test('мобильная ИИ-лаборатория располагает эл
 
   const controls = page.locator('#tab-ailab .controls-row').first();
   const children = controls.locator(':scope > *');
-  const boxes = await children.evaluateAll(elements => elements.map(el => {
-    const rect = el.getBoundingClientRect();
-    return { top: rect.top, bottom: rect.bottom, width: rect.width };
-  }));
+  const layout = await controls.evaluate((container, elements) => {
+    const parent = container.getBoundingClientRect();
+    const viewportWidth = document.documentElement.clientWidth;
+    const boxes = elements.map(el => {
+      const rect = el.getBoundingClientRect();
+      return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right, width: rect.width };
+    });
+    return {
+      parent: { left: parent.left, right: parent.right, width: parent.width },
+      viewportWidth,
+      boxes
+    };
+  }, await children.evaluateAll(elements => elements));
 
-  expect(boxes.length).toBeGreaterThanOrEqual(3);
-  for (let i = 1; i < boxes.length; i++) {
-    expect(boxes[i].top).toBeGreaterThanOrEqual(boxes[i - 1].bottom - 1);
+  expect(layout.boxes.length).toBeGreaterThanOrEqual(3);
+  for (let i = 1; i < layout.boxes.length; i++) {
+    expect(layout.boxes[i].top).toBeGreaterThanOrEqual(layout.boxes[i - 1].bottom - 1);
   }
-  expect(boxes.every(box => box.width > 0 && box.width <= 390)).toBeTruthy();
+  expect(layout.parent.left).toBeGreaterThanOrEqual(-1);
+  expect(layout.parent.right).toBeLessThanOrEqual(layout.viewportWidth + 1);
+  for (const box of layout.boxes) {
+    expect(box.width).toBeGreaterThan(0);
+    expect(box.left).toBeGreaterThanOrEqual(layout.parent.left - 1);
+    expect(box.right).toBeLessThanOrEqual(layout.parent.right + 1);
+  }
 });
 
 test('мобильная навигация находится в шапке и все разделы доступны', async ({ page }) => {
