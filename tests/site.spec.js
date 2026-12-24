@@ -51,8 +51,10 @@ test('мобильная ИИ-лаборатория располагает эл
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   await page.locator('.nav-link[data-tab="ailab"]').click();
+  await expect(page.locator('#tab-ailab')).toBeVisible();
 
-  const controls = page.locator('#tab-ailab .controls-row').first();
+  const controls = page.locator('#tab-ailab .controls-row:visible').first();
+  await expect(controls).toBeVisible();
   const layout = await controls.evaluate(container => {
     const parent = container.getBoundingClientRect();
     const viewportWidth = document.documentElement.clientWidth;
