@@ -77,8 +77,8 @@ export default {
     ].join('\n');
 
     try {
-      const rangeMatch = prompt.match(/(\\d{1,2})\\s*[-–—]\\s*(\\d{1,2})/);
-      const singleMatch = prompt.match(/(\\d{1,2})\\s*(?:модов|мода|мод)\\b/i);
+      const rangeMatch = prompt.match(/(\d{1,2})\s*[-–—]\s*(\d{1,2})/);
+      const singleMatch = prompt.match(/(\d{1,2})\s*(?:модов|мода|мод)/i);
       const requestedCount = rangeMatch
         ? Math.round((Number(rangeMatch[1]) + Number(rangeMatch[2])) / 2)
         : singleMatch ? Number(singleMatch[1]) : 0;
@@ -88,7 +88,7 @@ export default {
         : 'Если пользователь указал количество или диапазон модов, соблюдай его; для диапазона выбирай середину.';
       const baseMessages = [
         { role: 'system', content: system + ' ' + targetInstruction },
-        { role: 'user', content: context + '\\n\\nЦЕЛЬ СБОРКИ:\\n' + prompt }
+        { role: 'user', content: context + '\n\nЦЕЛЬ СБОРКИ:\n' + prompt }
       ];
       const readText = result => {
         const messageContent = result?.choices?.[0]?.message?.content;
@@ -103,7 +103,7 @@ export default {
       const collectTags = value => {
         const tags = [];
         const seen = new Set();
-        const re = /\\[MOD:\\s*([^\\]]+)\\]/gi;
+        const re = /\[MOD:\s*([^\]]+)\]/gi;
         let match;
         while ((match = re.exec(value)) !== null) {
           const name = match[1].trim();
@@ -156,7 +156,7 @@ export default {
           });
           if (!newTags.length) break;
           tags = [...tags, ...newTags].slice(0, targetCount);
-          fullResponse += '\\n\\nДОПОЛНЕНИЕ К СПИСКУ:\\n' + newTags.map(name => `[MOD: ${name}]`).join('\\n');
+          fullResponse += '\n\nДОПОЛНЕНИЕ К СПИСКУ:\n' + newTags.map(name => `[MOD: ${name}]`).join('\n');
         }
       }
 
