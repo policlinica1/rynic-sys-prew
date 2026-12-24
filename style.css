@@ -834,3 +834,44 @@ img, canvas, svg, video {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* === MOBILE FIXES: nested controls and touch targets === */
+@media (max-width: 760px) {
+  /* Inline desktop grid settings must not override the mobile stack. */
+  #tab-ailab .controls-row {
+    grid-template-columns: minmax(0, 1fr) !important;
+    align-items: stretch !important;
+  }
+
+  #tab-ailab .control-box > div {
+    min-width: 0;
+    width: 100%;
+  }
+
+  #tab-ailab .control-box > div .glass-input {
+    flex: 1 1 180px;
+    min-width: 0;
+    width: 100%;
+  }
+
+  #tab-ailab .control-box > div .btn,
+  #tab-ailab .control-box > div .btn-primary {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .btn-sm {
+    min-height: 42px;
+  }
+
+  #tab-hub .bento-card > div[style*="grid-template-columns"] {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .telemetry-header,
+  .load-bar-top {
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+}
