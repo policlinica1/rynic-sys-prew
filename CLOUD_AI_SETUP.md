@@ -12,7 +12,7 @@ The GitHub Pages frontend stays static. This Worker is the server-side bridge to
 4. Copy the deployed \`https://runic-sys-ai.<your-subdomain>.workers.dev\` address.
 5. Open RUNIC.SYS → AI Lab, paste the address into **Облачный ИИ**, then press **Подключить ИИ**.
 
-The Worker uses the Workers AI binding and \`@cf/meta/llama-3.1-8b-instruct\`. Cloudflare account limits and model availability apply; unlimited free inference is not promised.
+The Worker uses the Workers AI binding and \`@cf/zai-org/glm-4.7-flash\`. Cloudflare account limits and model availability apply; unlimited free inference is not promised.
 
 ## Security
 
