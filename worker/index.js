@@ -77,33 +77,96 @@ export default {
     ].join('\n');
 
     try {
-      const result = await env.AI.run(MODEL, {
-        messages: [
-          { role: 'system', content: system },
-          { role: 'user', content: context + '\n\nЦЕЛЬ СБОРКИ:\n' + prompt }
-        ],
+      const rangeMatch = prompt.match(/(\\d{1,2})\\s*[-–—]\\s*(\\d{1,2})/);
+      const singleMatch = prompt.match(/(\\d{1,2})\\s*(?:модов|мода|мод)\\b/i);
+      const requestedCount = rangeMatch
+        ? Math.round((Number(rangeMatch[1]) + Number(rangeMatch[2])) / 2)
+        : singleMatch ? Number(singleMatch[1]) : 0;
+      const targetCount = requestedCount ? Math.max(1, Math.min(60, requestedCount)) : 0;
+      const targetInstruction = targetCount
+        ? `Пользователь запросил ${targetCount} модов (цель по диапазону). Верни не менее ${targetCount} уникальных тегов [MOD: ...], если столько реальных кандидатов существует. Не останавливайся на 10–12.`
+        : 'Если пользователь указал количество или диапазон модов, соблюдай его; для диапазона выбирай середину.';
+      const baseMessages = [
+        { role: 'system', content: system + ' ' + targetInstruction },
+        { role: 'user', content: context + '\\n\\nЦЕЛЬ СБОРКИ:\\n' + prompt }
+      ];
+      const readText = result => {
+        const messageContent = result?.choices?.[0]?.message?.content;
+        return typeof result?.response === 'string'
+          ? result.response
+          : typeof messageContent === 'string'
+            ? messageContent
+            : Array.isArray(messageContent)
+              ? messageContent.map(part => typeof part?.text === 'string' ? part.text : '').join('')
+              : '';
+      };
+      const collectTags = value => {
+        const tags = [];
+        const seen = new Set();
+        const re = /\\[MOD:\\s*([^\\]]+)\\]/gi;
+        let match;
+        while ((match = re.exec(value)) !== null) {
+          const name = match[1].trim();
+          const key = name.toLowerCase().replace(/[^a-z0-9]+/g, '');
+          if (name.length >= 3 && key && !seen.has(key)) {
+            seen.add(key);
+            tags.push(name);
+          }
+        }
+        return tags;
+      };
+
+      const first = await env.AI.run(MODEL, {
+        messages: baseMessages,
         max_tokens: 4600,
         temperature: 0.2
       });
-      // GLM-4.7-Flash returns an OpenAI-compatible chat completion
-      // (choices[0].message.content), while older Workers AI models use
-      // the legacy { response } shape. Support both formats.
-      const messageContent = result?.choices?.[0]?.message?.content;
-      const response = typeof result?.response === 'string'
-        ? result.response
-        : typeof messageContent === 'string'
-          ? messageContent
-          : Array.isArray(messageContent)
-            ? messageContent.map(part => typeof part?.text === 'string' ? part.text : '').join('')
-            : '';
-      if (!response.trim()) {
+      let fullResponse = readText(first).trim();
+      if (!fullResponse) {
         return json({
           error: 'Модель вернула пустой ответ',
           model: MODEL,
-          finishReason: result?.choices?.[0]?.finish_reason || null
+          finishReason: first?.choices?.[0]?.finish_reason || null
         }, 502, origin);
       }
-      return json({ response: response.trim(), model: MODEL }, 200, origin);
+
+      let tags = collectTags(fullResponse);
+      // Some model responses stop early even when explicitly asked for a large list.
+      // Continue in bounded rounds, preserving the original answer and deduplicating candidates.
+      if (targetCount > 0) {
+        for (let round = 0; round < 4 && tags.length < targetCount; round++) {
+          const remaining = targetCount - tags.length;
+          const continuation = await env.AI.run(MODEL, {
+            messages: [
+              ...baseMessages,
+              { role: 'assistant', content: fullResponse },
+              {
+                role: 'user',
+                content: `Продолжи список. Уже выдано ${tags.length} уникальных модов. Нужно добавить ещё ${remaining}, чтобы получить ${targetCount}. Верни ТОЛЬКО новые строки строго формата [MOD: Original English Mod Name], без повторов из предыдущего ответа. Подбирай реальные разные моды Minecraft, соответствующие исходному запросу и версии/загрузчику. Не повторяй ни одно из этих названий: ${tags.join(', ')}. Не пиши вступление или объяснения.`
+              }
+            ],
+            max_tokens: 2200,
+            temperature: 0.25
+          });
+          const nextText = readText(continuation).trim();
+          if (!nextText) break;
+          const newTags = collectTags(nextText).filter(name => {
+            const key = name.toLowerCase().replace(/[^a-z0-9]+/g, '');
+            return !tags.some(existing => existing.toLowerCase().replace(/[^a-z0-9]+/g, '') === key);
+          });
+          if (!newTags.length) break;
+          tags = [...tags, ...newTags].slice(0, targetCount);
+          fullResponse += '\\n\\nДОПОЛНЕНИЕ К СПИСКУ:\\n' + newTags.map(name => `[MOD: ${name}]`).join('\\n');
+        }
+      }
+
+      return json({
+        response: fullResponse,
+        model: MODEL,
+        candidateCount: tags.length,
+        requestedCount: targetCount || null,
+        complete: targetCount > 0 ? tags.length >= targetCount : true
+      }, 200, origin);
     } catch (error) {
       return json({ error: 'Ошибка Workers AI: ' + String(error.message || error).slice(0, 180) }, 502, origin);
     }
