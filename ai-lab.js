@@ -677,7 +677,9 @@ window.RunicAI = (() => {
   }
 
   async function checkOllama(customUrl) {
-    if (customUrl) ollamaUrl = customUrl.replace(/\/+$/, '');
+    const urlInput = document.getElementById('ollamaUrlInput');
+    const configuredUrl = customUrl || urlInput?.value || ollamaUrl;
+    if (configuredUrl) ollamaUrl = configuredUrl.trim().replace(/\/+$/, '');
     const statusBadge = document.getElementById('aiConnStatus');
     const modelSelect = document.getElementById('aiModelSelect');
 
