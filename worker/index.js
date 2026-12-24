@@ -160,6 +160,10 @@ export default {
         }
       }
 
+      if (targetCount > 0 && tags.length < targetCount) {
+        fullResponse += `\\n\\n⚠️ Модель смогла предложить только ${tags.length} из ${targetCount} запрошенных модов. Недостающие кандидаты не были выдуманы.`;
+      }
+
       return json({
         response: fullResponse,
         model: MODEL,
