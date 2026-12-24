@@ -337,7 +337,7 @@
       const p = await res.json();
       const cats = (p.categories || []).join(' ').toLowerCase();
       const isLib = cats.includes('library') || p.title.toLowerCase().includes('api') || p.title.toLowerCase().includes('lib') || p.title.toLowerCase().includes('core') || p.title.toLowerCase().includes('config');
-      const info = { title: p.title, slug: p.slug, isLib, categories: p.categories || [], project_type: p.project_type || 'mod' };
+      const info = { title: p.title, slug: p.slug, isLib, categories: p.categories || [], project_type: p.project_type || 'mod', client_side: p.client_side || 'required', server_side: p.server_side || 'required' };
       depNamesCache.set(projectId, info);
       return info;
     } catch { return null; }
@@ -463,6 +463,8 @@
       projectType,
       targetFolder: TYPE_META[projectType]?.folder || 'mods',
       categories: modObj.categories || [],
+      clientSide: modObj.client_side || 'required',
+      serverSide: modObj.server_side || 'required',
       isLib: isDependency,
       depKind: isDependency ? depKind : '',
       incompatible: !vData,
@@ -500,7 +502,9 @@
             title: info.title,
             source: 'modrinth',
             project_type: 'mod',
-            categories: info.categories
+            categories: info.categories,
+            client_side: info.client_side,
+            server_side: info.server_side
           }, true, kind);
         }
       }
