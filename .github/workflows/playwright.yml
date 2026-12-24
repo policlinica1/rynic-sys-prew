@@ -25,6 +25,8 @@ jobs:
         run: npm install
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
+      - name: Validate Cloud AI Worker syntax
+        run: node --check worker/index.js
       - name: Run browser tests
         run: npm test
       - name: Upload Playwright report
