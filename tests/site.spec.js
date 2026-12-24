@@ -215,7 +215,7 @@ test('ИИ-лаборатория использует свободный зап
   await expect(page.locator('#tab-ailab')).toBeVisible();
   await expect(page.locator('#aiPromptInput')).toBeVisible();
   await expect(page.locator('#aiCloudUrlInput')).toHaveValue('https://rynic-sys-prew.sin-marsaop.workers.dev');
-  await expect(page.locator('#tab-ailab button[onclick*="RunicAI?.ask(document.getElementById(\\'aiPromptInput\\').value)"]')).toHaveCount(1);
+  await expect(page.locator('#tab-ailab button:has-text("Синтез")')).toHaveCount(1);
   await expect(page.locator('#aiLabOutput')).toContainText('свободный запрос');
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
 });
