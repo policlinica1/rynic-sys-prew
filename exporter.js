@@ -336,26 +336,31 @@ window.RunicExport = (() => {
     if (format === 'mrpack') {
       output = generateMrpackJson(pack);
     } else if (format === 'curseforge') {
-      output = JSON.stringify({
-        minecraft: {
-          version: pack.version,
-          modLoaders: [{ id: `${pack.loader}-latest`, primary: true }]
-        },
-        manifestType: 'minecraftModpack',
-        manifestVersion: 1,
-        name: 'RUNIC.SYS Custom Pack',
-        version: '1.0.0',
-        author: 'RUNIC.SYS Architect',
-        jvmArgs: pack.jvm.args,
-        files: pack.items
-          .filter((m) => !m.incompatible)
-          .map((m) => ({
-            modName: m.title,
-            projectSlug: m.slug || m.id,
-            fileName: m.file?.filename || '',
-            required: true
-          }))
-      }, null, 2);
+      const transferItems = pack.items
+        .filter((m) => !m.incompatible)
+        .map((m) => ({
+          name: m.title,
+          source: m.source || 'modrinth',
+          project: m.slug || m.id || '',
+          fileName: m.file?.filename || '',
+          downloadUrl: m.file?.url || ''
+        }));
+      output = [
+        'RUNIC.SYS // CURSEFORGE TRANSFER REPORT',
+        'Это не официальный manifest CurseForge: для него нужны числовые projectID и fileID каждого файла.',
+        'RUNIC.SYS не подменяет эти идентификаторы вымышленными значениями.',
+        '',
+        `Minecraft: ${pack.version}`,
+        `Loader: ${pack.loader}`,
+        `Mods: ${transferItems.length}`,
+        '',
+        ...transferItems.map((item, index) =>
+          `${index + 1}. ${item.name} | ${item.source}:${item.project}${item.fileName ? ` | ${item.fileName}` : ''}${item.downloadUrl ? ` | ${item.downloadUrl}` : ''}`
+        ),
+        '',
+        'Для установки в CurseForge используй ручной импорт .jar через папку профиля или официальный .mrpack, если поддерживается твоим клиентом.',
+        `JVM: ${pack.jvm.args}`
+      ].join('\n');
     } else {
       output = buildReportText(pack);
     }
