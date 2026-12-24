@@ -709,8 +709,11 @@
           try {
             if (currentView) {
               const exitAnimation = currentView.animate(
-                [{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(-5px)' }],
-                { duration: 85, easing: 'ease-in', fill: 'both' }
+                [
+                  { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)', filter: 'blur(0px)' },
+                  { opacity: 0, transform: 'translate3d(0, -9px, 0) scale(0.985)', filter: 'blur(4px)' }
+                ],
+                { duration: 120, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'both' }
               );
               await exitAnimation.finished;
               exitAnimation.cancel();
@@ -719,8 +722,11 @@
 
             targetView.classList.add('active');
             const enterAnimation = targetView.animate(
-              [{ opacity: 0, transform: 'translateY(7px)' }, { opacity: 1, transform: 'translateY(0)' }],
-              { duration: 165, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)', fill: 'both' }
+              [
+                { opacity: 0, transform: 'translate3d(0, 14px, 0) scale(0.985)', filter: 'blur(6px)' },
+                { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)', filter: 'blur(0px)' }
+              ],
+              { duration: 240, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'both' }
             );
             await enterAnimation.finished;
             enterAnimation.cancel();
