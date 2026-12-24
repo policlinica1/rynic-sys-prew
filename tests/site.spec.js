@@ -53,11 +53,10 @@ test('мобильная ИИ-лаборатория располагает эл
   await page.locator('.nav-link[data-tab="ailab"]').click();
 
   const controls = page.locator('#tab-ailab .controls-row').first();
-  const children = controls.locator(':scope > *');
-  const layout = await controls.evaluate((container, elements) => {
+  const layout = await controls.evaluate(container => {
     const parent = container.getBoundingClientRect();
     const viewportWidth = document.documentElement.clientWidth;
-    const boxes = elements.map(el => {
+    const boxes = Array.from(container.children).map(el => {
       const rect = el.getBoundingClientRect();
       return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right, width: rect.width };
     });
@@ -66,7 +65,7 @@ test('мобильная ИИ-лаборатория располагает эл
       viewportWidth,
       boxes
     };
-  }, await children.evaluateAll(elements => elements));
+  });
 
   expect(layout.boxes.length).toBeGreaterThanOrEqual(3);
   for (let i = 1; i < layout.boxes.length; i++) {
