@@ -555,13 +555,13 @@ img, canvas, svg, video {
   }
 
   .btn {
-    min-height: 42px;
+    min-height: 44px;
     padding: 10px 13px;
     font-size: 12px;
   }
 
   .btn-sm {
-    min-height: 38px;
+    min-height: 44px;
     padding: 8px 11px;
   }
 
@@ -816,7 +816,7 @@ img, canvas, svg, video {
   }
 
   .btn-sm {
-    min-height: 42px;
+    min-height: 44px;
   }
 
   #tab-hub .bento-card > div[style*="grid-template-columns"] {
