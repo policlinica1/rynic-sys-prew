@@ -688,6 +688,23 @@
         const currentView = document.querySelector('.tab-view.active');
         if (!targetView || targetView === currentView) return;
 
+        // На телефонах используем короткий CSS-переход вместо тяжёлой
+        // покадровой сборки текста, карточек и частиц на canvas.
+        if (window.matchMedia('(max-width: 760px), (prefers-reduced-motion: reduce)').matches) {
+          navButtons.forEach((b) => b.classList.toggle('active', b === btn));
+          if (currentView) currentView.classList.remove('active', 'mobile-tab-enter');
+          targetView.classList.add('active', 'mobile-tab-enter');
+          window.RunicFX?.bindCardPhysics();
+          if (statusPill) {
+            statusPill.textContent = 'SYS // READY';
+            statusPill.style.color = '';
+          }
+          targetView.addEventListener('animationend', () => {
+            targetView.classList.remove('mobile-tab-enter');
+          }, { once: true });
+          return;
+        }
+
         window.RunicFX?.setTransitioning(true);
         clearTimeout(transitionGuardTimer);
         transitionGuardTimer = setTimeout(() => {
