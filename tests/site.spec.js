@@ -103,3 +103,31 @@ test('основные мобильные кнопки имеют удобную
     }
   }
 });
+
+
+test('мобильная навигация остаётся внутри шапки и не перекрывает контент', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const nav = page.locator('.nav-links');
+  const header = page.locator('.navbar');
+  const navBox = await nav.boundingBox();
+  const headerBox = await header.boundingBox();
+  const position = await nav.evaluate(el => getComputedStyle(el).position);
+  expect(position).toBe('static');
+  expect(navBox.y).toBeGreaterThanOrEqual(headerBox.y);
+  expect(navBox.y + navBox.height).toBeLessThanOrEqual(headerBox.y + headerBox.height + 1);
+  expect(navBox.width).toBeLessThanOrEqual(390);
+});
+
+test('мобильное переключение вкладок работает последовательно', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.locator('.nav-link[data-tab="ailab"]').click();
+  await expect(page.locator('#tab-ailab')).toBeVisible();
+  await expect(page.locator('#tab-studio')).toBeHidden();
+  await page.locator('.nav-link[data-tab="hub"]').click();
+  await expect(page.locator('#tab-hub')).toBeVisible();
+  await expect(page.locator('#tab-ailab')).toBeHidden();
+  await page.locator('.nav-link[data-tab="studio"]').click();
+  await expect(page.locator('#tab-studio')).toBeVisible();
+});
