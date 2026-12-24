@@ -87,41 +87,18 @@ window.RunicAI = (() => {
   function extractModCandidatesFromText(text, pack) {
     const found = [];
     const seen = new Set();
-
-    function pushCandidate(rawName, idHint = '') {
-      const clean = String(rawName || '')
-        .replace(/[*_`~[\]()]/g, '')
-        .replace(/^(mod|мод)\s*:\s*/i, '')
-        .trim();
-      if (clean.length < 3 || clean.length > 44) return;
-      if (!/[a-zA-Z]/.test(clean)) return;
-      const key = clean.toLowerCase();
-      if (seen.has(key)) return;
-      if (isAlreadyInstalled(idHint, clean, pack)) return;
+    // Only the machine-readable candidate block is allowed to trigger installation.
+    // Never infer installable mods from prose, bold text, examples or the local popularity list.
+    const tagRegex = /\\[MOD:\\s*([^\\]]+)\\]/gi;
+    let match;
+    while ((match = tagRegex.exec(String(text || ''))) !== null) {
+      const clean = String(match[1] || '').trim();
+      if (clean.length < 3 || clean.length > 64 || !/[a-zA-Z]/.test(clean)) continue;
+      const key = clean.toLowerCase().replace(/[^a-z0-9]+/g, '');
+      if (!key || seen.has(key) || isAlreadyInstalled('', clean, pack)) continue;
       seen.add(key);
-      found.push({ id: idHint, name: clean });
+      found.push({ id: '', name: clean });
     }
-
-    const tagRegex = /\[MOD:\s*([^\]]+)\]/gi;
-    let m;
-    while ((m = tagRegex.exec(text)) !== null) {
-      pushCandidate(m[1]);
-    }
-
-    const lowerText = text.toLowerCase();
-    KNOWN_POPULAR_MODS.forEach((km) => {
-      const escaped = km.name.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const re = new RegExp(`(?:^|[^a-z0-9])${escaped}(?:$|[^a-z0-9])`, 'i');
-      if (re.test(lowerText)) {
-        pushCandidate(km.name, km.id);
-      }
-    });
-
-    const highlightRegex = /(?:\*\*|`|«|")([A-Z][A-Za-z0-9' -]{2,34})(?:\*\*|`|»|")/g;
-    while ((m = highlightRegex.exec(text)) !== null) {
-      pushCandidate(m[1]);
-    }
-
     return found.slice(0, 60);
   }
 
@@ -570,9 +547,10 @@ window.RunicAI = (() => {
         break;
       }
       try {
-        await window.RunicInjectMod(mod.id, mod.title, mod.cat);
-        added++;
-        status.textContent = 'АВТОСБОРКА: добавлено ' + added + '/' + validButtons.length;
+        const didAdd = await window.RunicInjectMod(mod.id, mod.title, mod.cat);
+        if (didAdd) added++;
+        else failed++;
+        status.textContent = 'АВТОСБОРКА: добавлено ' + added + '/' + validButtons.length + ' • отклонено ' + failed;
       } catch {
         failed++;
       }
