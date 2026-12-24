@@ -525,5 +525,23 @@ window.RunicExport = (() => {
     box.innerHTML = `<div style="font-weight:700;font-size:12px;color:#fff;margin-bottom:4px;">${g.title}</div><div style="font-size:11px;color:#cbd5e1;line-height:1.45;">${g.steps}</div>`;
   }
 
+  // Keep the launcher preview synchronized with the active profile when the hub opens.
+  document.addEventListener('click', (event) => {
+    const hubLink = event.target.closest('.nav-link[data-tab="hub"]');
+    if (!hubLink) return;
+    window.setTimeout(() => buildManifest('mrpack'), 0);
+  });
+
+  // Refresh the preview if pack settings change while the launcher hub is open.
+  ['versionSelect', 'loaderSelect', 'profileSelect'].forEach((id) => {
+    const control = document.getElementById(id);
+    control?.addEventListener('change', () => {
+      const hub = document.getElementById('tab-hub');
+      if (hub && getComputedStyle(hub).display !== 'none') {
+        buildManifest('mrpack');
+      }
+    });
+  });
+
   return { buildManifest, downloadMrpack, downloadJarsZip, copyCurrent, showGuide };
 })();
