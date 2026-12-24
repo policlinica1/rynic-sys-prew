@@ -641,6 +641,89 @@ window.RunicAI = (() => {
     });
   }
 
+  const CLOUD_ENDPOINT_KEY = 'runicAiEndpoint';
+
+  function getCloudEndpoint() {
+    const input = document.getElementById('aiCloudUrlInput');
+    let stored = '';
+    try { stored = localStorage.getItem(CLOUD_ENDPOINT_KEY) || ''; } catch {}
+    return (input?.value || stored).trim().replace(/\/+$/, '');
+  }
+
+  function saveCloudEndpoint() {
+    const input = document.getElementById('aiCloudUrlInput');
+    const value = (input?.value || '').trim().replace(/\/+$/, '');
+    try {
+      if (value) localStorage.setItem(CLOUD_ENDPOINT_KEY, value);
+      else localStorage.removeItem(CLOUD_ENDPOINT_KEY);
+    } catch {}
+    return value;
+  }
+
+  async function checkCloudAI() {
+    const endpoint = saveCloudEndpoint();
+    const status = document.getElementById('aiConnStatus');
+    if (!endpoint) {
+      if (status) status.textContent = '● Введи URL Cloudflare Worker';
+      return false;
+    }
+    try {
+      const response = await fetch(endpoint + '/health');
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const data = await response.json();
+      if (!data.ok) throw new Error('Worker не готов');
+      if (status) {
+        status.textContent = '● Cloud AI Online';
+        status.style.color = '#34d399';
+      }
+      return true;
+    } catch (error) {
+      if (status) {
+        status.textContent = '● Cloud AI Offline: ' + (error.message || 'ошибка');
+        status.style.color = '#fbbf24';
+      }
+      return false;
+    }
+  }
+
+  async function streamCloudResponse(prompt, pack, outBox, endpoint) {
+    if (activeAbortController) activeAbortController.abort();
+    activeAbortController = new AbortController();
+    const status = document.getElementById('aiConnStatus');
+    if (status) status.textContent = '● Cloud AI: генерация...';
+    setDaemonState('STREAMING_LLM');
+    const response = await fetch(endpoint + '/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: activeAbortController.signal,
+      body: JSON.stringify({
+        prompt,
+        pack: {
+          profileName: pack.profileName,
+          version: pack.version,
+          loader: pack.loader,
+          ram: pack.ram,
+          mods: pack.mods,
+          incompatible: pack.items.filter(item => item.incompatible).map(item => item.title)
+        }
+      })
+    });
+    if (!response.ok) {
+      const details = await response.json().catch(() => ({}));
+      throw new Error(details.error || ('HTTP ' + response.status));
+    }
+    const data = await response.json();
+    if (!data.response) throw new Error('Пустой ответ модели');
+    if (outBox) outBox.textContent = data.response;
+    if (status) {
+      status.textContent = '● Cloud AI Online';
+      status.style.color = '#34d399';
+    }
+    setDaemonState('CONTAINED');
+    activeAbortController = null;
+    return data.response;
+  }
+
   async function checkOllama(customUrl) {
     if (customUrl) ollamaUrl = customUrl.replace(/\/+$/, '');
     const statusBadge = document.getElementById('aiConnStatus');
@@ -859,10 +942,19 @@ window.RunicAI = (() => {
     if (row) row.innerHTML = '';
     if (outBox) outBox.textContent = '01001100 // DECRYPTING_CONTEXT...';
 
-    if (!isOnline) {
-      await checkOllama();
+    const cloudEndpoint = getCloudEndpoint();
+    if (cloudEndpoint) {
+      try {
+        const cloudReply = await streamCloudResponse(userPrompt, pack, outBox, cloudEndpoint);
+        const cloudMods = extractModCandidatesFromText(cloudReply, pack);
+        await renderSmartInjections(cloudMods, pack);
+        return;
+      } catch (error) {
+        if (outBox) outBox.textContent = 'Облачный ИИ недоступен: ' + (error.message || 'ошибка соединения') + '\nПробую локальный Ollama...';
+      }
     }
 
+    if (!isOnline) await checkOllama();
     if (isOnline) {
       try {
         const rawOnlineReply = await streamOllamaResponse(userPrompt, pack, outBox);
@@ -874,7 +966,6 @@ window.RunicAI = (() => {
         setDaemonState('OVERRIDING_KERNEL');
       }
     }
-
     const brainResult = await runOfflineBrain(userPrompt, pack);
     decryptTextToElement(outBox, brainResult.text);
     await renderSmartInjections(brainResult.mods, pack);
@@ -892,5 +983,5 @@ window.RunicAI = (() => {
     initMascot();
   }
 
-  return { checkOllama, ask, updateContextBadge, setKernelMode };
+  return { checkOllama, checkCloudAI, saveCloudEndpoint, ask, updateContextBadge, setKernelMode };
 })();
