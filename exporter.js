@@ -125,7 +125,21 @@ window.RunicExport = (() => {
 
   async function resolveMissingFiles(items, version, loader) {
     const resolved = [];
-    for (const item of items) {
+    for (const rawItem of items) {
+      let item = rawItem;
+      if (item.source === 'modrinth' && item.id && (!item.clientSide || !item.serverSide)) {
+        try {
+          const projectRes = await fetch(`https://api.modrinth.com/v2/project/${encodeURIComponent(item.id)}`);
+          if (projectRes.ok) {
+            const projectInfo = await projectRes.json();
+            item = {
+              ...item,
+              clientSide: item.clientSide || projectInfo.client_side || 'required',
+              serverSide: item.serverSide || projectInfo.server_side || 'required'
+            };
+          }
+        } catch (e) {}
+      }
       if (item.incompatible) {
         resolved.push(item);
         continue;
