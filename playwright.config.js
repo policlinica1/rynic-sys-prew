@@ -15,7 +15,7 @@ module.exports = defineConfig({
   projects: [
     { name: 'chromium-desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
     { name: 'chromium-mobile', use: { ...devices['Pixel 7'] } },
-    { name: 'chromium-tablet', use: { ...devices['iPad Mini'] } }
+    { name: 'chromium-tablet', use: { ...devices['iPad Mini'], browserName: 'chromium' } }
   ],
   webServer: {
     command: 'npx http-server . -p 4173 -c-1',
