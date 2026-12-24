@@ -454,6 +454,9 @@
       return false;
     }
 
+    const envInfo = source === 'modrinth' && (!modObj.client_side || !modObj.server_side)
+      ? await resolveProjectInfo(id)
+      : null;
     const defaultExt = projectType === 'mod' ? '.jar' : '.zip';
     const item = {
       id,
@@ -463,8 +466,8 @@
       projectType,
       targetFolder: TYPE_META[projectType]?.folder || 'mods',
       categories: modObj.categories || [],
-      clientSide: modObj.client_side || 'required',
-      serverSide: modObj.server_side || 'required',
+      clientSide: modObj.client_side || envInfo?.client_side || 'required',
+      serverSide: modObj.server_side || envInfo?.server_side || 'required',
       isLib: isDependency,
       depKind: isDependency ? depKind : '',
       incompatible: !vData,
