@@ -202,7 +202,7 @@ window.RunicAI = (() => {
       pushCandidate(m[1]);
     }
 
-    return found.slice(0, 6);
+    return found.slice(0, 60);
   }
 
   function applyKernelModeUI() {
@@ -591,76 +591,83 @@ window.RunicAI = (() => {
     if (!row) return;
     row.innerHTML = '';
 
-    const missing = candidates.filter(m => !isAlreadyInstalled(m.id, m.name, pack));
-    if (!missing.length) return;
+    const missing = candidates.filter(m => !isAlreadyInstalled(m.id, m.name, pack)).slice(0, 60);
+    if (!missing.length) {
+      row.textContent = 'Все предложенные модули уже установлены или кандидатов не найдено.';
+      return;
+    }
+
+    const status = document.createElement('div');
+    status.className = 'mono';
+    status.style.cssText = 'width:100%;font-size:11px;color:#94a3b8;padding:8px 0;';
+    status.textContent = 'ПРОВЕРКА MODRINTH: 0/' + missing.length;
+    row.appendChild(status);
 
     const validButtons = [];
     const seenIds = new Set();
+    let checked = 0;
+    // Small parallel batches avoid hammering the public Modrinth API.
+    for (let offset = 0; offset < missing.length; offset += 4) {
+      const batch = missing.slice(offset, offset + 4);
+      const results = await Promise.all(batch.map(async item => {
+        try {
+          const facets = JSON.stringify([['project_type:mod'], [`versions:${pack.version}`], [`categories:${pack.loader}`]]);
+          const res = await fetch(`https://api.modrinth.com/v2/search?query=${encodeURIComponent(item.name)}&limit=5&facets=${encodeURIComponent(facets)}`);
+          if (!res.ok) return null;
+          const data = await res.json();
+          const hits = (data.hits || []).filter(h => !isAlreadyInstalled(h.project_id, h.title, pack));
+          if (!hits.length) return null;
+          const norm = value => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+          const wanted = norm(item.name);
+          // Prefer an exact/near-exact title match; don't silently inject an unrelated first search hit.
+          hits.sort((x, y) => {
+            const score = h => {
+              const title = norm(h.title);
+              if (title === wanted) return 100;
+              if (title.includes(wanted) || wanted.includes(title)) return 70;
+              return 0;
+            };
+            return score(y) - score(x);
+          });
+          const hit = hits[0];
+          if (!hit || seenIds.has(hit.project_id)) return null;
+          if (!norm(hit.title).includes(wanted) && !wanted.includes(norm(hit.title))) return null;
+          return { id: hit.project_id, title: hit.title, cat: (hit.categories && hit.categories[0]) || 'utility' };
+        } catch { return null; }
+      }));
+      for (const result of results) {
+        checked++;
+        if (result && !seenIds.has(result.id)) {
+          seenIds.add(result.id);
+          validButtons.push(result);
+        }
+      }
+      status.textContent = 'ПРОВЕРКА MODRINTH: ' + checked + '/' + missing.length + ' • подтверждено ' + validButtons.length;
+    }
 
-    for (const item of missing.slice(0, 6)) {
+    if (!validButtons.length) {
+      status.textContent = 'Не удалось подтвердить подходящие проекты Modrinth для этой версии и загрузчика. Ничего не добавлено.';
+      return;
+    }
+
+    status.textContent = 'ПОДТВЕРЖДЕНО: ' + validButtons.length + ' из ' + missing.length + '. Автоматическое добавление...';
+    let added = 0;
+    let failed = 0;
+    for (const mod of validButtons) {
+      if (typeof window.RunicInjectMod !== 'function') {
+        failed += validButtons.length - added - failed;
+        break;
+      }
       try {
-        const facets = JSON.stringify([['project_type:mod'], [`versions:${pack.version}`], [`categories:${pack.loader}`]]);
-        const res = await fetch(`https://api.modrinth.com/v2/search?query=${encodeURIComponent(item.name)}&limit=1&facets=${encodeURIComponent(facets)}`);
-        if (!res.ok) continue;
-        const data = await res.json();
-        const hit = data.hits && data.hits[0];
-        if (!hit) continue;
-        if (seenIds.has(hit.project_id)) continue;
-        if (isAlreadyInstalled(hit.project_id, hit.title, pack)) continue;
-        seenIds.add(hit.project_id);
-        validButtons.push({ id: hit.project_id, title: hit.title, cat: (hit.categories && hit.categories[0]) || 'utility' });
-      } catch {}
+        await window.RunicInjectMod(mod.id, mod.title, mod.cat);
+        added++;
+        status.textContent = 'АВТОСБОРКА: добавлено ' + added + '/' + validButtons.length;
+      } catch {
+        failed++;
+      }
     }
-
-    if (validButtons.length > 1) {
-      const bulkBtn = document.createElement('button');
-      bulkBtn.className = 'btn btn-primary btn-sm mono';
-      bulkBtn.textContent = '> ДОБАВИТЬ ВСЕ ПРОВЕРЕННЫЕ (' + validButtons.length + ')';
-      bulkBtn.style.width = '100%';
-      bulkBtn.onclick = async () => {
-        bulkBtn.disabled = true;
-        bulkBtn.textContent = 'СИНТЕЗ ПАКЕТА...';
-        let added = 0;
-        for (const mod of validButtons) {
-          if (typeof window.RunicInjectMod !== 'function') break;
-          try {
-            await window.RunicInjectMod(mod.id, mod.title, mod.cat);
-            added++;
-          } catch {}
-        }
-        bulkBtn.textContent = '✓ ДОБАВЛЕНО: ' + added + ' / ' + validButtons.length;
-        updateContextBadge();
-      };
-      row.appendChild(bulkBtn);
-    }
-
-    validButtons.forEach(mod => {
-      const btn = document.createElement('button');
-      btn.className = 'btn btn-glass btn-sm mono';
-      btn.style.fontSize = '11px';
-      btn.style.transition = 'all 0.35s ease';
-      btn.textContent = `> INJECT: ${mod.title}`;
-      btn.onclick = () => {
-        if (typeof window.RunicInjectMod === 'function') {
-          window.RunicInjectMod(mod.id, mod.title, mod.cat);
-        }
-        eyeFlare = 1;
-        btn.style.borderColor = '#10b981';
-        btn.style.background = 'rgba(16,185,129,0.22)';
-        btn.style.color = '#6ee7b7';
-        btn.textContent = `✓ INJECTED: ${mod.title}`;
-        btn.disabled = true;
-        setTimeout(() => {
-          btn.style.opacity = '0';
-          btn.style.transform = 'scale(0.85)';
-          setTimeout(() => {
-            btn.remove();
-            updateContextBadge();
-          }, 350);
-        }, 450);
-      };
-      row.appendChild(btn);
-    });
+    updateContextBadge();
+    status.textContent = 'АВТОСБОРКА ЗАВЕРШЕНА: добавлено ' + added + ', ошибок ' + failed + ', не подтверждено ' + (missing.length - validButtons.length) + '. Проверь список зависимостей и конфликтов.';
   }
 
   const CLOUD_ENDPOINT_KEY = 'runicAiEndpoint';
