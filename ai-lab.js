@@ -674,7 +674,10 @@ window.RunicAI = (() => {
 
   function saveCloudEndpoint() {
     const input = document.getElementById('aiCloudUrlInput');
-    const value = (input?.value || '').trim().replace(/\/+$/, '');
+    let stored = '';
+    try { stored = localStorage.getItem(CLOUD_ENDPOINT_KEY) || ''; } catch {}
+    const value = (input?.value || stored).trim().replace(/\/+$/, '');
+    if (input && value) input.value = value;
     try {
       if (value) localStorage.setItem(CLOUD_ENDPOINT_KEY, value);
       else localStorage.removeItem(CLOUD_ENDPOINT_KEY);
