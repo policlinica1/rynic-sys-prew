@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RUNIC.SYS // Конструктор сборок Minecraft</title>
   <meta name="description" content="RUNIC.SYS — конструктор сборок Minecraft: подбирай моды, шейдеры и ресурспаки, проверяй совместимость и собирай .mrpack." />
-  <link rel="canonical" href="https://policlinica1.github.io/runic-sys/" />
+  <meta name="robots" content="noindex, nofollow" />
   <meta name="keywords" content="Minecraft, конструктор сборок, modpack, Modrinth, CurseForge, NeoForge, Fabric, Forge, Quilt, шейдеры, моды, RUNIC.SYS" />
   <meta name="theme-color" content="#06070d" />
   <meta property="og:title" content="RUNIC.SYS // Конструктор сборок Minecraft" />
   <meta property="og:description" content="Умный подбор модов, шейдеров, ресурспаков, датапаков и готовых сборок с графом зависимостей, детектором коллизий и экспортом в .mrpack или .jar архив." />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://policlinica1.github.io/runic-sys/" />
+  <meta property="og:url" content="https://policlinica1.github.io/rynic-sys-prew/" />
   <meta property="og:site_name" content="RUNIC.SYS" />
   <meta name="twitter:card" content="summary" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
@@ -197,7 +197,7 @@
           <div class="controls-row" style="grid-template-columns: 1.4fr 1fr auto; align-items: end;">
             <div class="control-box">
               <label for="aiCloudUrlInput">Облачный ИИ (Cloudflare Worker)</label>
-              <input id="aiCloudUrlInput" class="glass-input" type="url" placeholder="https://runic-sys-ai.ТВОЙ-АККАУНТ.workers.dev" />
+              <input id="aiCloudUrlInput" class="glass-input" type="url" value="https://rynic-sys-prew.sin-marsaop.workers.dev" placeholder="https://your-worker.workers.dev" />
             </div>
             <button class="btn btn-primary" onclick="window.RunicAI?.checkCloudAI()">Подключить ИИ</button>
             <div class="control-box">
@@ -218,18 +218,12 @@
             </select>
           </div>
 
-          <div class="btn-row" style="margin-bottom: 14px;">
-            <button class="btn btn-glass btn-sm" onclick="window.RunicAI?.ask('Разгони FPS и убери фризы')">⚡ Разгон FPS</button>
-            <button class="btn btn-glass btn-sm" onclick="window.RunicAI?.ask('Подбери лучшие шейдеры')">✨ Шейдеры</button>
-            <button class="btn btn-glass btn-sm" onclick="window.RunicAI?.ask('Собери техно-индустрию с Create')">⚙️ Техно / Create</button>
-            <button class="btn btn-glass btn-sm" onclick="window.RunicAI?.ask('Собери магическую сборку')">🔮 Магия</button>
-            <button class="btn btn-glass btn-sm" onclick="window.RunicAI?.ask('Проведи аудит конфликтов и ОЗУ')">🛡 Аудит сборки</button>
-          </div>
+          <div class="mono" style="font-size:11px;color:#94a3b8;margin:0 0 12px;">Опиши задачу свободным текстом. Архитектор учитывает версию Minecraft, загрузчик и текущий состав сборки.</div>
 
           <div class="control-box" style="margin-bottom: 12px;">
             <label for="aiPromptInput">Прямой запрос к демону GLITCH-7</label>
             <div style="display: flex; gap: 8px;">
-              <input id="aiPromptInput" class="glass-input" type="text" placeholder="Например: Собери RPG с боссами и оптимизацией..." onkeydown="if(event.key==='Enter') window.RunicAI?.ask(this.value)" />
+              <input id="aiPromptInput" class="glass-input" type="text" placeholder="Например: собери техномагическую сборку на 1.20.1 из 50–60 модов..." onkeydown="if(event.key==='Enter') window.RunicAI?.ask(this.value)" />
               <button class="btn btn-primary" onclick="window.RunicAI?.ask(document.getElementById('aiPromptInput').value)">Синтез</button>
             </div>
           </div>
@@ -239,7 +233,7 @@
               <span>Терминал вывода ядра</span>
               <span class="mono">STREAM_BUFFER</span>
             </div>
-            <pre id="aiLabOutput" class="mono" style="font-size: 12px; color: #e2e8f0; white-space: pre-wrap; padding-top: 4px;">Ядро GLITCH-7 в режиме ожидания. Выбери пресет выше или введи запрос.</pre>
+            <pre id="aiLabOutput" class="mono" style="font-size: 12px; color: #e2e8f0; white-space: pre-wrap; padding-top: 4px;">Ядро GLITCH-7 ожидает свободный запрос. Ответ будет сформирован подключённой моделью ИИ.</pre>
           </div>
 
           <div id="aiInjectionsRow" class="btn-row"></div>
