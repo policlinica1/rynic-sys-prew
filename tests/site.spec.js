@@ -66,27 +66,29 @@ test('мобильная ИИ-лаборатория располагает эл
   expect(boxes.every(box => box.width > 0 && box.width <= 390)).toBeTruthy();
 });
 
-test('на телефоне навигация закреплена снизу и все три раздела доступны', async ({ page }) => {
+test('мобильная навигация находится в шапке и все разделы доступны', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   const nav = page.locator('.nav-links');
-  const navBox = await nav.boundingBox();
-  expect(navBox.y + navBox.height).toBeGreaterThanOrEqual(800);
-  expect(navBox.width).toBeLessThanOrEqual(390);
   await expect(nav.locator('.nav-link')).toHaveCount(3);
+  await expect(nav).toHaveCSS('position', 'static');
   for (const tab of ['studio', 'ailab', 'hub']) {
     await nav.locator(`[data-tab="${tab}"]`).click();
     await expect(page.locator(`#tab-${tab}`)).toBeVisible();
+    await expect(nav.locator(`[data-tab="${tab}"]`)).toHaveClass(/active/);
+    await expect(page.locator('#sysStatus')).toHaveText('SYS // READY');
   }
 });
 
-test('мобильное переключение вкладок не запускает тяжёлый canvas-переход', async ({ page }) => {
+test('мобильное переключение не включает canvas-оверлей и тяжёлую сборку', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
+  const overlay = page.locator('#runicTransitionCanvas');
   await page.locator('.nav-link[data-tab="hub"]').click();
   await expect(page.locator('#tab-hub')).toBeVisible();
-  await expect(page.locator('#tab-hub')).toHaveClass(/mobile-tab-enter/);
   await expect(page.locator('#tab-studio')).toBeHidden();
+  await expect(overlay).toHaveCSS('display', 'none');
+  await expect(page.locator('#sysStatus')).toHaveText('SYS // READY');
 });
 
 test('основные мобильные кнопки имеют удобную высоту для касания', async ({ page }) => {
