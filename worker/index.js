@@ -84,9 +84,25 @@ export default {
         max_tokens: 1100,
         temperature: 0.35
       });
-      const response = typeof result.response === 'string' ? result.response : '';
-      if (!response) return json({ error: 'Модель вернула пустой ответ' }, 502, origin);
-      return json({ response, model: MODEL }, 200, origin);
+      // GLM-4.7-Flash returns an OpenAI-compatible chat completion
+      // (choices[0].message.content), while older Workers AI models use
+      // the legacy { response } shape. Support both formats.
+      const messageContent = result?.choices?.[0]?.message?.content;
+      const response = typeof result?.response === 'string'
+        ? result.response
+        : typeof messageContent === 'string'
+          ? messageContent
+          : Array.isArray(messageContent)
+            ? messageContent.map(part => typeof part?.text === 'string' ? part.text : '').join('')
+            : '';
+      if (!response.trim()) {
+        return json({
+          error: 'Модель вернула пустой ответ',
+          model: MODEL,
+          finishReason: result?.choices?.[0]?.finish_reason || null
+        }, 502, origin);
+      }
+      return json({ response: response.trim(), model: MODEL }, 200, origin);
     } catch (error) {
       return json({ error: 'Ошибка Workers AI: ' + String(error.message || error).slice(0, 180) }, 502, origin);
     }
