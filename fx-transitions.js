@@ -678,7 +678,7 @@
     const statusPill = document.getElementById('sysStatus') || document.querySelector('.sys-status');
 
     navButtons.forEach((btn) => {
-      btn.addEventListener('click', (e) => {
+      btn.addEventListener('click', async (e) => {
         e.preventDefault();
         if (window.RunicFX?.getTransitioning()) return;
 
@@ -688,20 +688,50 @@
         const currentView = document.querySelector('.tab-view.active');
         if (!targetView || targetView === currentView) return;
 
-        // На телефонах используем короткий CSS-переход вместо тяжёлой
-        // покадровой сборки текста, карточек и частиц на canvas.
-        if (window.matchMedia('(max-width: 760px), (prefers-reduced-motion: reduce)').matches) {
+        // Mobile: no canvas particles, text traversal, or DOM reconstruction.
+        // Fade out first, then swap views, so both pages never occupy layout together.
+        if (window.matchMedia('(max-width: 760px)').matches) {
+          window.RunicFX?.setTransitioning(true);
           navButtons.forEach((b) => b.classList.toggle('active', b === btn));
-          if (currentView) currentView.classList.remove('active', 'mobile-tab-enter');
-          targetView.classList.add('active', 'mobile-tab-enter');
-          window.RunicFX?.bindCardPhysics();
-          if (statusPill) {
-            statusPill.textContent = 'SYS // READY';
-            statusPill.style.color = '';
+          const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+          if (statusPill) statusPill.textContent = 'SYS // SWITCHING';
+
+          if (reducedMotion || typeof Element.prototype.animate !== 'function') {
+            if (currentView) currentView.classList.remove('active');
+            targetView.classList.add('active');
+            window.RunicFX?.bindCardPhysics();
+            window.RunicFX?.setTransitioning(false);
+            if (statusPill) statusPill.textContent = 'SYS // READY';
+            return;
           }
-          targetView.addEventListener('animationend', () => {
-            targetView.classList.remove('mobile-tab-enter');
-          }, { once: true });
+
+          try {
+            if (currentView) {
+              const exitAnimation = currentView.animate(
+                [{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(-5px)' }],
+                { duration: 85, easing: 'ease-in', fill: 'both' }
+              );
+              await exitAnimation.finished;
+              exitAnimation.cancel();
+              currentView.classList.remove('active');
+            }
+
+            targetView.classList.add('active');
+            const enterAnimation = targetView.animate(
+              [{ opacity: 0, transform: 'translateY(7px)' }, { opacity: 1, transform: 'translateY(0)' }],
+              { duration: 165, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)', fill: 'both' }
+            );
+            await enterAnimation.finished;
+            enterAnimation.cancel();
+          } catch (error) {
+            if (currentView) currentView.classList.remove('active');
+            targetView.classList.add('active');
+          } finally {
+            window.RunicFX?.bindCardPhysics();
+            window.RunicFX?.setTransitioning(false);
+            if (statusPill) statusPill.textContent = 'SYS // READY';
+          }
           return;
         }
 
