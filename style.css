@@ -972,3 +972,35 @@ img, canvas, svg, video {
   .sys-status { font-size: 8px; padding: 5px 6px; }
   .nav-link { font-size: 9px; min-height: 42px; }
 }
+
+
+/* === AI LAB: HARD CONSTRAINTS FOR NARROW VIEWPORTS === */
+@media (max-width: 760px) {
+  #tab-ailab .controls-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-auto-columns: minmax(0, 1fr);
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  #tab-ailab .controls-row > *,
+  #tab-ailab .controls-row > .control-box,
+  #tab-ailab .controls-row > button {
+    box-sizing: border-box;
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    min-width: 0 !important;
+    width: 100%;
+    max-width: 100% !important;
+  }
+
+  #tab-ailab .controls-row .glass-input,
+  #tab-ailab .controls-row .glass-select {
+    box-sizing: border-box;
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+}
