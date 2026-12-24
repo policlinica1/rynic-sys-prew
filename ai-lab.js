@@ -539,19 +539,10 @@ window.RunicAI = (() => {
           if (!hits.length) return null;
           const norm = value => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
           const wanted = norm(item.name);
-          // Prefer an exact/near-exact title match; don't silently inject an unrelated first search hit.
-          hits.sort((x, y) => {
-            const score = h => {
-              const title = norm(h.title);
-              if (title === wanted) return 100;
-              if (title.includes(wanted) || wanted.includes(title)) return 70;
-              return 0;
-            };
-            return score(y) - score(x);
-          });
-          const hit = hits[0];
+          // Strict identity check: substring matches caused fabricated names such as "Curios: Botania"
+          // to resolve to an unrelated shorter project like "Botania". Prefer a false negative.
+          const hit = hits.find(candidate => norm(candidate.title) === wanted);
           if (!hit || seenIds.has(hit.project_id)) return null;
-          if (!norm(hit.title).includes(wanted) && !wanted.includes(norm(hit.title))) return null;
           return { id: hit.project_id, title: hit.title, cat: (hit.categories && hit.categories[0]) || 'utility' };
         } catch { return null; }
       }));
