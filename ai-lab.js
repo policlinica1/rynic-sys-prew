@@ -612,6 +612,28 @@ window.RunicAI = (() => {
       } catch {}
     }
 
+    if (validButtons.length > 1) {
+      const bulkBtn = document.createElement('button');
+      bulkBtn.className = 'btn btn-primary btn-sm mono';
+      bulkBtn.textContent = '> ДОБАВИТЬ ВСЕ ПРОВЕРЕННЫЕ (' + validButtons.length + ')';
+      bulkBtn.style.width = '100%';
+      bulkBtn.onclick = async () => {
+        bulkBtn.disabled = true;
+        bulkBtn.textContent = 'СИНТЕЗ ПАКЕТА...';
+        let added = 0;
+        for (const mod of validButtons) {
+          if (typeof window.RunicInjectMod !== 'function') break;
+          try {
+            await window.RunicInjectMod(mod.id, mod.title, mod.cat);
+            added++;
+          } catch {}
+        }
+        bulkBtn.textContent = '✓ ДОБАВЛЕНО: ' + added + ' / ' + validButtons.length;
+        updateContextBadge();
+      };
+      row.appendChild(bulkBtn);
+    }
+
     validButtons.forEach(mod => {
       const btn = document.createElement('button');
       btn.className = 'btn btn-glass btn-sm mono';
