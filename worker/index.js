@@ -4,6 +4,20 @@ const ALLOWED_ORIGINS = new Set([
   'http://127.0.0.1:3000'
 ]);
 const MODEL = '@cf/zai-org/glm-4.7-flash';
+const requestBuckets = new Map();
+
+function isRateLimited(request) {
+  const now = Date.now();
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  const current = requestBuckets.get(ip);
+  if (!current || now - current.startedAt >= 60_000) {
+    requestBuckets.set(ip, { startedAt: now, count: 1 });
+    if (requestBuckets.size > 1000) requestBuckets.clear();
+    return false;
+  }
+  current.count += 1;
+  return current.count > 10;
+}
 
 function corsHeaders(origin) {
   return {
@@ -29,6 +43,7 @@ export default {
       return json({ ok: Boolean(env.AI), service: 'RUNIC.SYS AI', model: MODEL }, 200, origin);
     }
     if (request.method !== 'POST' || url.pathname !== '/api/chat') return json({ error: 'Not found' }, 404, origin);
+    if (isRateLimited(request)) return json({ error: 'Слишком много запросов. Подожди минуту и попробуй снова.' }, 429, origin);
     if (!env.AI) return json({ error: 'Workers AI binding is missing' }, 503, origin);
 
     let body;
