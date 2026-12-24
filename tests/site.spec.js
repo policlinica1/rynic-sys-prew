@@ -207,3 +207,16 @@ test('добавление и удаление мода синхронизиру
   await expect(page.locator('#countMetric')).toHaveText('0');
   expect(selectedName.length).toBeGreaterThan(0);
 });
+
+test('ИИ-лаборатория использует свободный запрос и не показывает сценарные пресеты', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.locator('.nav-link[data-tab="ailab"]').click();
+  await expect(page.locator('#tab-ailab')).toBeVisible();
+  await expect(page.locator('#aiPromptInput')).toBeVisible();
+  await expect(page.locator('#aiCloudUrlInput')).toHaveValue('https://rynic-sys-prew.sin-marsaop.workers.dev');
+  await expect(page.locator('#tab-ailab button[onclick*="RunicAI?.ask("]')).toHaveCount(0);
+  await expect(page.locator('#aiLabOutput')).toContainText('свободный запрос');
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
+});
+
