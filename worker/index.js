@@ -118,7 +118,8 @@ export default {
 
       const first = await env.AI.run(MODEL, {
         messages: baseMessages,
-        max_tokens: 4600,
+        max_completion_tokens: 4600,
+        chat_template_kwargs: { enable_thinking: false, clear_thinking: true },
         temperature: 0.2
       });
       let fullResponse = readText(first).trim();
@@ -145,7 +146,8 @@ export default {
                 content: `Продолжи список. Уже выдано ${tags.length} уникальных модов. Нужно добавить ещё ${remaining}, чтобы получить ${targetCount}. Верни ТОЛЬКО новые строки строго формата [MOD: Original English Mod Name], без повторов из предыдущего ответа. Подбирай реальные разные моды Minecraft, соответствующие исходному запросу и версии/загрузчику. Не повторяй ни одно из этих названий: ${tags.join(', ')}. Не пиши вступление или объяснения.`
               }
             ],
-            max_tokens: 2200,
+            max_completion_tokens: 2200,
+            chat_template_kwargs: { enable_thinking: false, clear_thinking: true },
             temperature: 0.25
           });
           const nextText = readText(continuation).trim();
@@ -161,7 +163,7 @@ export default {
       }
 
       if (targetCount > 0 && tags.length < targetCount) {
-        fullResponse += `\\n\\n⚠️ Модель смогла предложить только ${tags.length} из ${targetCount} запрошенных модов. Недостающие кандидаты не были выдуманы.`;
+        fullResponse += `\n\n⚠️ Модель смогла предложить только ${tags.length} из ${targetCount} запрошенных модов. Недостающие кандидаты не были выдуманы.`;
       }
 
       return json({
