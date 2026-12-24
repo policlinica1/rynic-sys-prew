@@ -89,7 +89,7 @@ window.RunicAI = (() => {
     const seen = new Set();
     // Only the machine-readable candidate block is allowed to trigger installation.
     // Never infer installable mods from prose, bold text, examples or the local popularity list.
-    const tagRegex = /\\[MOD:\\s*([^\\]]+)\\]/gi;
+    const tagRegex = /\[MOD:\s*([^\]]+)\]/gi;
     let match;
     while ((match = tagRegex.exec(String(text || ''))) !== null) {
       const clean = String(match[1] || '').trim();
