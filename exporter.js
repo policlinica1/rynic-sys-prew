@@ -25,6 +25,8 @@ window.RunicExport = (() => {
       source: raw.source || (String(raw.id || raw.project_id || '').startsWith('cf-') ? 'curseforge' : 'modrinth'),
       projectType: raw.projectType || raw.project_type || 'mod',
       targetFolder: raw.targetFolder || (raw.projectType === 'shader' || raw.project_type === 'shader' ? 'shaderpacks' : raw.projectType === 'resourcepack' || raw.project_type === 'resourcepack' ? 'resourcepacks' : raw.projectType === 'datapack' || raw.project_type === 'datapack' ? 'datapacks' : 'mods'),
+      clientSide: raw.clientSide || raw.client_side || 'required',
+      serverSide: raw.serverSide || raw.server_side || 'required',
       isDep: Boolean(raw.isLib || raw.isDep),
       depKind: raw.depKind || '',
       incompatible: Boolean(raw.incompatible),
@@ -250,7 +252,10 @@ window.RunicExport = (() => {
           sha1: m.file.sha1 || '',
           sha512: m.file.sha512
         },
-        env: { client: 'required', server: 'required' },
+        env: {
+          client: ['required', 'optional', 'unsupported'].includes(m.clientSide) ? m.clientSide : 'required',
+          server: ['required', 'optional', 'unsupported'].includes(m.serverSide) ? m.serverSide : 'required'
+        },
         downloads: [m.file.url],
         fileSize: m.file.size || 0
       }));
