@@ -1164,10 +1164,29 @@
   window.RunicInjectMod = async (id, title, category = 'optimization', projectType = 'mod') => {
     if (hasItemInPack(id) || hasItemInPack(title)) {
       toast(`[!] «${title}» уже есть в сборке`);
-      return;
+      return false;
     }
-    await addModWithDependencies({ project_id: id, slug: id, title, project_type: projectType, categories: [category] }, false);
+    const added = await addModWithDependencies({
+      project_id: id,
+      slug: id,
+      title,
+      project_type: projectType,
+      categories: [category]
+    }, false);
+    const item = selectedMap.get(id);
+    // Search results prove that a project exists, not that it has a downloadable
+    // release for this exact Minecraft version and loader. Never keep such a result.
+    if (!added || !item || item.incompatible || !item.fileUrl) {
+      if (item && (item.incompatible || !item.fileUrl)) {
+        selectedMap.delete(id);
+        saveState();
+        updatePackUI();
+      }
+      toast(`[!] «${title}» отклонён: нет подтверждённого файла для выбранной версии и загрузчика`);
+      return false;
+    }
     renderList(loadedHitsCache);
+    return true;
   };
 
   initProfileBar();
