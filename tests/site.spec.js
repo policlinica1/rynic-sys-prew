@@ -158,3 +158,31 @@ test('мобильное переключение вкладок работае�
   await expect(page.locator('#tab-studio')).toBeVisible();
   await expect(page.locator('#sysStatus')).toHaveText('SYS // READY');
 });
+
+
+test('добавление и удаление мода синхронизирует состав сборки и экспорт', async ({ page }) => {
+  await page.goto('/');
+  const addButton = page.locator('#modsList .mod-card button[data-toggle-id]').first();
+  await expect(addButton).toBeVisible();
+  await addButton.click();
+
+  await expect(page.locator('#selectedChips .mod-chip')).toHaveCount(1);
+  const selectedName = (await page.locator('#selectedChips .mod-chip').innerText()).replace('×', '').trim();
+
+  await page.locator('.nav-link[data-tab="hub"]').click();
+  await expect(page.locator('#tab-hub')).toBeVisible();
+  await page.locator('#tab-hub button[onclick*="buildManifest(\'mrpack\')"]').click();
+
+  const manifest = await page.locator('#exportPreviewBox').inputValue();
+  const parsed = JSON.parse(manifest);
+  expect(parsed.formatVersion).toBe(1);
+  expect(parsed.game).toBe('minecraft');
+  expect(parsed.files).toHaveLength(1);
+  expect(parsed.files[0].path).toContain('/');
+
+  await page.locator('.nav-link[data-tab="studio"]').click();
+  await page.locator('#selectedChips button[data-remove-id]').click();
+  await expect(page.locator('#selectedChips .mod-chip')).toHaveCount(0);
+  await expect(page.locator('#countMetric')).toHaveText('0');
+  expect(selectedName.length).toBeGreaterThan(0);
+});
