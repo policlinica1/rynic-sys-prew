@@ -1,7 +1,9 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "runic-sys-ai",
+  "name": "rynic-sys-prew",
   "main": "worker/index.js",
   "compatibility_date": "2026-12-24",
+  "workers_dev": true,
+  "preview_urls": true,
   "ai": { "binding": "AI" }
 }
