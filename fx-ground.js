@@ -57,8 +57,8 @@ window.RunicFX = (() => {
   // На сенсорных устройствах уменьшаем плотность фоновой матрицы:
   // это снижает количество операций Canvas на мобильных GPU.
   const isTouchDevice = window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 760;
-  const SPELL_COUNT = isTouchDevice ? 28 : 48;
-  const FRAME_INTERVAL = isTouchDevice ? 1000 / 40 : 0;
+  const SPELL_COUNT = isTouchDevice ? 18 : 48;
+  const FRAME_INTERVAL = isTouchDevice ? 1000 / 24 : 0;
   let lastRenderTime = 0;
 
   function createSpellStream(index, randomX = true) {
@@ -238,10 +238,7 @@ window.RunicFX = (() => {
   const SPARK_FONT = '11px "JetBrains Mono", monospace';
 
   function renderBackground(now) {
-    if (document.hidden) {
-      requestAnimationFrame(renderBackground);
-      return;
-    }
+    if (document.hidden) return;
     if (FRAME_INTERVAL && now - lastRenderTime < FRAME_INTERVAL) {
       requestAnimationFrame(renderBackground);
       return;
@@ -367,6 +364,14 @@ window.RunicFX = (() => {
 
   bindCardPhysics();
   requestAnimationFrame(renderBackground);
+
+  // Do not keep a perpetual animation loop alive while the page is backgrounded.
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      lastRenderTime = 0;
+      requestAnimationFrame(renderBackground);
+    }
+  });
 
   return {
     setCorrupt,
