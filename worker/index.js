@@ -3,7 +3,7 @@ const ALLOWED_ORIGINS = new Set([
   'http://localhost:3000',
   'http://127.0.0.1:3000'
 ]);
-const MODEL = '@cf/meta/llama-3.1-8b-instruct';
+const MODEL = '@cf/zai-org/glm-4.7-flash';
 
 function corsHeaders(origin) {
   return {
