@@ -190,26 +190,32 @@
       <div class="workspace-grid">
         <section class="bento-card">
           <div class="telemetry-header">
-            <span class="telemetry-title">Нейро-Архитектор Сборок (Ollama / Smart-Engine)</span>
+            <span class="telemetry-title">Нейро-Архитектор Сборок (Cloud AI / Ollama)</span>
             <span class="badge-ready mono">CTX: READY</span>
           </div>
 
           <div class="controls-row" style="grid-template-columns: 1.4fr 1fr auto; align-items: end;">
             <div class="control-box">
-              <label for="ollamaUrlInput">Локальный мост Ollama</label>
-              <input id="ollamaUrlInput" class="glass-input" type="text" value="http://localhost:11434" />
+              <label for="aiCloudUrlInput">Облачный ИИ (Cloudflare Worker)</label>
+              <input id="aiCloudUrlInput" class="glass-input" type="url" placeholder="https://runic-sys-ai.ТВОЙ-АККАУНТ.workers.dev" />
             </div>
+            <button class="btn btn-primary" onclick="window.RunicAI?.checkCloudAI()">Подключить ИИ</button>
             <div class="control-box">
-              <label for="aiModelSelect">Модель LLM</label>
-              <select id="aiModelSelect" class="glass-select">
-                <option value="llama3">llama3</option>
-                <option value="qwen2.5-coder">qwen2.5-coder</option>
-                <option value="mistral">mistral</option>
-              </select>
+              <label for="ollamaUrlInput">Резервный локальный Ollama</label>
+              <input id="ollamaUrlInput" class="glass-input" type="url" value="http://localhost:11434" />
             </div>
-            <button class="btn btn-glass" onclick="window.RunicAI?.checkOllama(document.getElementById('ollamaUrlInput').value)">
-              <span id="aiConnStatus">● Проверить мост</span>
-            </button>
+          </div>
+          <div class="mono" style="font-size:10px;color:#94a3b8;margin:-4px 0 12px;">
+            Cloud AI работает на телефоне и ПК после подключения Worker. Ollama доступен только на устройстве с запущенным локальным сервером.
+            <span id="aiConnStatus">● Облачный ИИ не подключён</span>
+          </div>
+          <div class="control-box" style="margin-bottom:12px;">
+            <label for="aiModelSelect">Модель локального Ollama</label>
+            <select id="aiModelSelect" class="glass-select">
+              <option value="llama3">llama3</option>
+              <option value="qwen2.5-coder">qwen2.5-coder</option>
+              <option value="mistral">mistral</option>
+            </select>
           </div>
 
           <div class="btn-row" style="margin-bottom: 14px;">
