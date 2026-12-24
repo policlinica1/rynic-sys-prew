@@ -1005,3 +1005,16 @@ img, canvas, svg, video {
     max-width: 100%;
   }
 }
+
+
+/* Touch targets for compact phones and tablets */
+@media (max-width: 900px) {
+  #ny2027-toggle-btn {
+    min-height: 44px;
+    padding: 10px 12px;
+  }
+
+  #tab-hub .btn-row > .btn {
+    min-height: 44px;
+  }
+}
