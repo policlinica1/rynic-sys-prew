@@ -494,7 +494,8 @@ img, canvas, svg, video {
 
 @media (max-width: 760px) {
   body {
-    min-width: 320px;
+    width: 100%;
+    min-width: 0;
     line-height: 1.55;
   }
 
