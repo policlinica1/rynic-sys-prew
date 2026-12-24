@@ -56,10 +56,16 @@ test('мобильная ИИ-лаборатория располагает эл
   const layout = await controls.evaluate(container => {
     const parent = container.getBoundingClientRect();
     const viewportWidth = document.documentElement.clientWidth;
-    const boxes = Array.from(container.children).map(el => {
-      const rect = el.getBoundingClientRect();
-      return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right, width: rect.width };
-    });
+    const boxes = Array.from(container.children)
+      .filter(el => {
+        const style = getComputedStyle(el);
+        const rect = el.getBoundingClientRect();
+        return style.display !== 'none' && style.visibility !== 'hidden' && rect.width > 0 && rect.height > 0;
+      })
+      .map(el => {
+        const rect = el.getBoundingClientRect();
+        return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right, width: rect.width };
+      });
     return {
       parent: { left: parent.left, right: parent.right, width: parent.width },
       viewportWidth,
