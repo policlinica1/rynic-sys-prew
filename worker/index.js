@@ -1,0 +1,79 @@
+const ALLOWED_ORIGINS = new Set([
+  'https://policlinica1.github.io',
+  'http://localhost:3000',
+  'http://127.0.0.1:3000'
+]);
+const MODEL = '@cf/meta/llama-3.1-8b-instruct';
+
+function corsHeaders(origin) {
+  return {
+    'Access-Control-Allow-Origin': ALLOWED_ORIGINS.has(origin) ? origin : 'https://policlinica1.github.io',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type',
+    'Vary': 'Origin'
+  };
+}
+function json(data, status, origin) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { 'Content-Type': 'application/json; charset=utf-8', ...corsHeaders(origin) }
+  });
+}
+export default {
+  async fetch(request, env) {
+    const origin = request.headers.get('Origin') || '';
+    const url = new URL(request.url);
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(origin) });
+    if (!ALLOWED_ORIGINS.has(origin)) return json({ error: 'Origin not allowed' }, 403, origin);
+    if (request.method === 'GET' && url.pathname === '/health') {
+      return json({ ok: Boolean(env.AI), service: 'RUNIC.SYS AI', model: MODEL }, 200, origin);
+    }
+    if (request.method !== 'POST' || url.pathname !== '/api/chat') return json({ error: 'Not found' }, 404, origin);
+    if (!env.AI) return json({ error: 'Workers AI binding is missing' }, 503, origin);
+
+    let body;
+    try { body = await request.json(); } catch { return json({ error: 'Invalid JSON' }, 400, origin); }
+    const prompt = typeof body.prompt === 'string' ? body.prompt.trim() : '';
+    if (!prompt || prompt.length > 3000) return json({ error: 'Запрос должен содержать от 1 до 3000 символов' }, 400, origin);
+
+    const pack = body.pack && typeof body.pack === 'object' ? body.pack : {};
+    const version = String(pack.version || '1.21.1').slice(0, 20);
+    const loader = String(pack.loader || 'neoforge').slice(0, 20);
+    const installed = Array.isArray(pack.mods) ? pack.mods.slice(0, 100).map(x => String(x).slice(0, 80)) : [];
+    const incompatible = Array.isArray(pack.incompatible) ? pack.incompatible.slice(0, 40).map(x => String(x).slice(0, 80)) : [];
+
+    const system = [
+      'Ты — технический ИИ-архитектор сборок Minecraft в RUNIC.SYS. Отвечай на русском, конкретно и честно.',
+      'Проектируй сборку по цели пользователя, учитывай версию Minecraft, загрузчик, уже установленные моды и отмеченные несовместимости.',
+      'Не выдумывай точные версии файлов, совместимость и зависимости. Каталог Modrinth дополнительно проверит названия.',
+      'Не предлагай уже установленные моды. Не утверждай, что мод установлен или проверен, пока это не подтвердил сайт.',
+      'В конце ответа выведи блок КАНДИДАТЫ ДЛЯ ДОБАВЛЕНИЯ: каждый реальный мод на отдельной строке строго в формате [MOD: Original English Mod Name].',
+      'Предлагай максимум 12 модов. Не добавляй шейдерпаки или модпаки. Если модов не требуется, пропусти блок.',
+      'Дай краткий план: назначение сборки, основные подсистемы, оптимизация и возможные риски. Не обещай отсутствие конфликтов.'
+    ].join(' ');
+    const context = [
+      'Профиль: ' + String(pack.profileName || 'Активный профиль').slice(0, 80),
+      'Minecraft: ' + version,
+      'Загрузчик: ' + loader,
+      'Оценка памяти: ' + String(pack.ram || 'неизвестно').slice(0, 30),
+      'Установлено: ' + (installed.join(', ') || 'ничего'),
+      'Несовместимо в интерфейсе: ' + (incompatible.join(', ') || 'ничего')
+    ].join('\n');
+
+    try {
+      const result = await env.AI.run(MODEL, {
+        messages: [
+          { role: 'system', content: system },
+          { role: 'user', content: context + '\n\nЦЕЛЬ СБОРКИ:\n' + prompt }
+        ],
+        max_tokens: 1100,
+        temperature: 0.35
+      });
+      const response = typeof result.response === 'string' ? result.response : '';
+      if (!response) return json({ error: 'Модель вернула пустой ответ' }, 502, origin);
+      return json({ response, model: MODEL }, 200, origin);
+    } catch (error) {
+      return json({ error: 'Ошибка Workers AI: ' + String(error.message || error).slice(0, 180) }, 502, origin);
+    }
+  }
+};
